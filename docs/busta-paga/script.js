@@ -67,9 +67,14 @@ function calcolaDetrazioni(reddito, { giorni = 365, tempoDeterminato = false } =
 }
 
 // cuneo fiscale, redditi fino a 20.000: somma non tassata pagata in busta paga
-function calcolaSommaEsente(reddito, cuneo = irpef.cuneoFiscale) {
-    const fascia = trovaFascia(reddito, cuneo.sommaEsente.fasce);
-    return fascia ? reddito * fascia.percentuale : 0;
+// il diritto dipende dal reddito effettivo, la percentuale dal reddito rapportato all'anno intero
+function calcolaSommaEsente(reddito, giorni = 365, cuneo = irpef.cuneoFiscale) {
+    const { fasce } = cuneo.sommaEsente;
+    if (!trovaFascia(reddito, fasce)) {
+        return 0;
+    }
+    const fascia = trovaFascia(reddito * 365 / giorni, fasce) ?? fasce.at(-1);
+    return reddito * fascia.percentuale;
 }
 
 // cuneo fiscale, redditi tra 20.000 e 40.000: detrazione aggiuntiva fino a 1.000
@@ -112,7 +117,9 @@ function calcolaDetrazioniFamiliari(reddito, { coniuge = false, figli21 = 0, fig
 function calcolaIrpef(reddito, opzioni = {}) {
     const lorda = calcolaIrpefLorda(reddito);
     const detrazioni = calcolaDetrazioni(reddito, opzioni);
-    const ulterioreDetrazione = calcolaUlterioreDetrazione(reddito);
+    const { giorni = 365 } = opzioni;
+    // l'ulteriore detrazione è rapportata ai giorni di lavoro
+    const ulterioreDetrazione = calcolaUlterioreDetrazione(reddito) * giorni / 365;
     const detrazioniFamiliari = calcolaDetrazioniFamiliari(reddito, opzioni.familiari);
     // le detrazioni non possono portare l'imposta sotto zero
     const netta = Math.max(0, lorda - detrazioni - ulterioreDetrazione - detrazioniFamiliari);
@@ -124,7 +131,7 @@ function calcolaIrpef(reddito, opzioni = {}) {
         ulterioreDetrazione: arrotonda(ulterioreDetrazione),
         detrazioniFamiliari: arrotonda(detrazioniFamiliari),
         netta: arrotonda(netta),
-        sommaEsente: arrotonda(calcolaSommaEsente(reddito)),
+        sommaEsente: arrotonda(calcolaSommaEsente(reddito, giorni)),
         aliquotaMedia: reddito > 0 ? arrotonda((netta / reddito) * 100) : 0,
     };
 }
@@ -330,21 +337,46 @@ function rateDal(totale, rate, dal) {
     return Array.from({ length: 12 }, (_, i) => (i >= dal && i < dal + rate ? quote[i - dal] : 0));
 }
 
+// assunzione ("AAAA-MM-GG") nell'anno: giorni di lavoro e quota di ogni pagamento (0 = non spetta, 1 = intero)
+// - un mese conta se si lavorano almeno 15 giorni
+// - la 13ª matura da gennaio a dicembre; la 14ª pagata nell'anno matura fino a giugno (da luglio dell'anno prima)
+function calcolaPeriodo(assunzione, mensilita) {
+    const [anno, mese, giorno] = assunzione.split("-").map(Number);
+    const fineMese = (m) => new Date(Date.UTC(anno, m + 1, 0)).getUTCDate();
+    const primo = mese - 1;
+    const inizio = Math.min(11, fineMese(primo) - giorno + 1 >= 15 ? primo : primo + 1);
+    const giorniMesi = Array.from({ length: 12 }, (_, i) => (i < inizio ? 0 : i === primo ? fineMese(i) - giorno + 1 : fineMese(i)));
+    const quote = [...giorniMesi.map((_, i) => (i >= inizio ? 1 : 0)), (12 - inizio) / 12, Math.max(0, 6 - inizio) / 12].slice(0, mensilita);
+    return { quote, giorniMesi, giorni: giorniMesi.reduce((somma, x) => somma + x, 0) };
+}
+
 // una riga per ogni pagamento: 12 mesi ordinari + 13ª e 14ª.
 // - detrazioni (lavoro, L. 207/24, familiari) solo sui 12 mesi ordinari: le aggiuntive pagano l'IRPEF piena
 // - addizionali solo sui mesi ordinari: regionale e saldo comunale in 11 rate da gennaio,
 //   acconto comunale in 9 rate da marzo
 // - il resto (lordo, contributi, cuneo) è diviso in parti uguali
 // il totale delle righe coincide con il netto annuo: le differenze finiscono a dicembre
-function calcolaMesi({ ral, mensilita, irpef, addizionali, nettoAnnuo }, trattenute) {
-    const n = mensilita;
-    const lordo = ripartisci(ral, n);
-    const tratt = ripartisci(trattenute, n);
-    const irpefLorda = ripartisci(irpef.lorda, n);
-    const sommaEsente = ripartisci(irpef.sommaEsente, n);
+// con `periodo` (assunzione in corso d'anno): solo i pagamenti che spettano, detrazioni in base ai giorni
+// del mese, niente addizionali (si trattengono dall'anno dopo, quindi il totale righe le supera)
+function calcolaMesi({ ral, mensilita, irpef, addizionali, nettoAnnuo }, trattenute, periodo) {
+    const quote = periodo?.quote ?? Array(mensilita).fill(1);
+    const pagamenti = quote.reduce((somma, x) => somma + x, 0);
+    // totale diviso in proporzione alle quote: l'ultimo pagamento assorbe l'arrotondamento
+    const dividi = (totale) => {
+        if (!periodo) return ripartisci(totale, mensilita);
+        const parti = quote.map((q) => arrotonda(totale * q / pagamenti));
+        const ultimo = quote.findLastIndex((q) => q > 0);
+        parti[ultimo] = arrotonda(parti[ultimo] + totale - parti.reduce((somma, x) => somma + x, 0));
+        return parti;
+    };
+    const lordo = dividi(ral);
+    const tratt = dividi(trattenute);
+    const irpefLorda = dividi(irpef.lorda);
+    const sommaEsente = dividi(irpef.sommaEsente);
 
     const detrazioniAnnue = irpef.lorda - irpef.netta;
-    const irpefNetta = irpefLorda.map((lorda, i) => arrotonda(i < 12 ? Math.max(0, lorda - detrazioniAnnue / 12) : lorda));
+    const parteAnno = (i) => (periodo ? periodo.giorniMesi[i] / periodo.giorni : 1 / 12);
+    const irpefNetta = irpefLorda.map((lorda, i) => arrotonda(i < 12 ? Math.max(0, lorda - (quote[i] ? detrazioniAnnue * parteAnno(i) : 0)) : lorda));
     // diverso da zero (oltre i centesimi) solo se le detrazioni superano l'imposta di un mese
     const conguaglio = arrotonda(irpef.netta - irpefNetta.reduce((somma, x) => somma + x, 0));
     irpefNetta[11] = arrotonda(irpefNetta[11] + conguaglio);
@@ -363,54 +395,61 @@ function calcolaMesi({ ral, mensilita, irpef, addizionali, nettoAnnuo }, tratten
             trattenute: tratt[i],
             irpefLorda: irpefLorda[i],
             detrazioni: arrotonda(irpefLorda[i] - irpefNetta[i]),
-            regionale: ordinaria ? regionale[i] : 0,
-            comunale: ordinaria ? arrotonda(saldo[i] + accontoMesi[i]) : 0,
+            regionale: ordinaria && !periodo ? regionale[i] : 0,
+            comunale: ordinaria && !periodo ? arrotonda(saldo[i] + accontoMesi[i]) : 0,
             sommaEsente: sommaEsente[i],
         };
     });
     righe.forEach((riga, i) => {
         riga.netto = arrotonda(riga.lordo - riga.trattenute - irpefNetta[i] - riga.regionale - riga.comunale + riga.sommaEsente);
     });
-    righe[11].netto = arrotonda(righe[11].netto + nettoAnnuo - righe.reduce((somma, riga) => somma + riga.netto, 0));
+    const atteso = periodo ? nettoAnnuo + addizionali.regionale + addizionali.comunale : nettoAnnuo;
+    righe[11].netto = arrotonda(righe[11].netto + atteso - righe.reduce((somma, riga) => somma + riga.netto, 0));
 
-    return { righe, conguaglio };
+    return { righe: righe.filter((_, i) => quote[i] > 0), conguaglio };
 }
 
 // dalla RAL al netto annuo e mensile.
 // opzioni: mensilita (12/13/14), fondo, apprendista, massimale, altreVoci, deduzioni (importi mensili),
+//   assunzione ("AAAA-MM-GG", se assunto nell'anno: ral resta quella piena, i risultati sono quelli dell'anno),
 //   giorni, tempoDeterminato, familiari ({ coniuge, figli21, ... }), comune / regione (addizionali)
 // semplificazioni: TFR e assegno unico esclusi; `mesi` ripartisce il netto sui singoli pagamenti (stima, il totale annuo è quello esatto)
 function calcolaNetto(ral, { mensilita = 14, ...opzioni } = {}) {
     const fiscale = calcolaImponibileFiscale(ral / mensilita, { ...opzioni, mensilita });
-    const imponibileAnnuo = fiscale.imponibileFiscale * mensilita;
+    const periodo = opzioni.assunzione ? calcolaPeriodo(opzioni.assunzione, mensilita) : null;
+    // quante mensilità intere si incassano nell'anno
+    const pagamenti = periodo ? periodo.quote.reduce((somma, x) => somma + x, 0) : mensilita;
+    const lordoAnno = periodo ? ral / mensilita * pagamenti : ral;
+    const imponibileAnnuo = fiscale.imponibileFiscale * pagamenti;
 
-    const irpef = calcolaIrpef(imponibileAnnuo, opzioni);
+    const irpef = calcolaIrpef(imponibileAnnuo, periodo ? { ...opzioni, giorni: periodo.giorni } : opzioni);
     const addizionali = calcolaAddizionali(imponibileAnnuo, { ...opzioni, irpefNetta: irpef.netta });
 
     // L. 207/2024: la somma esente si somma al netto, non è tassata
-    const contributi = fiscale.contributi.totale * mensilita;
+    const contributi = fiscale.contributi.totale * pagamenti;
     // previdenza complementare e assistenza sanitaria del lavoratore escono dalla busta (la quota ditta no)
-    const previdenza = (opzioni.deduzioni?.previdenzaComplementare ?? 0) * mensilita;
-    const sanita = (opzioni.deduzioni?.assistenzaSanitaria ?? 0) * mensilita;
+    const previdenza = (opzioni.deduzioni?.previdenzaComplementare ?? 0) * pagamenti;
+    const sanita = (opzioni.deduzioni?.assistenzaSanitaria ?? 0) * pagamenti;
     // ogni voce inserita esce dalla busta, anche quella che abbassa l'imponibile IRPEF
-    const trattenute = fiscale.altreVoci.reduce((somma, voce) => somma + voce.importo, 0) * mensilita;
-    const nettoAnnuo = ral - contributi - previdenza - sanita - trattenute - irpef.netta - addizionali.regionale - addizionali.comunale + irpef.sommaEsente;
+    const trattenute = fiscale.altreVoci.reduce((somma, voce) => somma + voce.importo, 0) * pagamenti;
+    const nettoAnnuo = lordoAnno - contributi - previdenza - sanita - trattenute - irpef.netta - addizionali.regionale - addizionali.comunale + irpef.sommaEsente;
 
     const risultato = {
-        ral,
+        ral: arrotonda(lordoAnno),
         mensilita,
+        pagamenti,
         contributi: arrotonda(contributi),
-        fondo: { importo: arrotonda(fiscale.contributi.fondo * mensilita), aliquota: fiscale.contributi.aliquotaFondo },
-        altreVoci: fiscale.altreVoci.map((voce) => ({ ...voce, importo: arrotonda(voce.importo * mensilita) })),
+        fondo: { importo: arrotonda(fiscale.contributi.fondo * pagamenti), aliquota: fiscale.contributi.aliquotaFondo },
+        altreVoci: fiscale.altreVoci.map((voce) => ({ ...voce, importo: arrotonda(voce.importo * pagamenti) })),
         imponibileFiscale: arrotonda(imponibileAnnuo),
         irpef,
         addizionali,
         versamenti: { previdenza: arrotonda(previdenza), sanita: arrotonda(sanita) },
         trattenute: arrotonda(trattenute),
         nettoAnnuo: arrotonda(nettoAnnuo),
-        nettoMensile: arrotonda(nettoAnnuo / mensilita),
+        nettoMensile: arrotonda(nettoAnnuo / pagamenti),
     };
-    risultato.mesi = calcolaMesi(risultato, risultato.contributi + risultato.versamenti.previdenza + risultato.versamenti.sanita + risultato.trattenute);
+    risultato.mesi = calcolaMesi(risultato, risultato.contributi + risultato.versamenti.previdenza + risultato.versamenti.sanita + risultato.trattenute, periodo);
     return risultato;
 }
 

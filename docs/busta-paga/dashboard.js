@@ -21,8 +21,9 @@
   var FAMIGLIA = ["coniuge", "f21", "fd", "alt", "quota"];   // se nel link, apro la sezione
   var UNITA = ["pl", "pd"];   // previdenza complementare: % della retribuzione o € al mese
   var MENS_PREDEFINITO = "2000";
-  var INTERRUTTORI = ["td", "app", "mass", "coniuge"];   // id dei pulsanti on/off
-  var stato = {td: false, app: false, mass: false, coniuge: false};
+  var INTERRUTTORI = ["td", "app", "ass", "mass", "coniuge"];   // id dei pulsanti on/off
+  var stato = {td: false, app: false, ass: false, mass: false, coniuge: false};
+  var DATA_PREDEFINITA = "2026-01-01";
   var COMUNE_PREDEFINITO = "F257";
   var etichette = {};    // "MODENA (MO)" -> codice catastale
 
@@ -35,6 +36,7 @@
 
   function mostraInterruttori() {
     INTERRUTTORI.forEach(function (id) { $(id).setAttribute("aria-pressed", stato[id]); });
+    $("blocco-ass").hidden = !stato.ass;
   }
 
   // "1500;200,50" -> 1700,5 (virgola = decimali, punto = migliaia); NaN se qualcosa non è un numero
@@ -144,6 +146,11 @@
     $("comune-e").hidden = !!codice;
     $("comune-e").textContent = codice ? "" : "Scegli un comune dall'elenco.";
     if (!codice) ok = false; else v.comune = codice;
+    var data = $("dataass").value, badD = stato.ass && !/^2026-\d\d-\d\d$/.test(data);
+    $("dataass").setAttribute("aria-invalid", badD);
+    $("dataass-e").hidden = !badD;
+    $("dataass-e").textContent = badD ? "Inserisci una data del 2026." : "";
+    if (badD) ok = false; else if (stato.ass) v.assunzione = data;
     v.quota = Number(valoreRadio("quota"));
     v.fondo = $("fondo").value;
     return ok ? v : null;
@@ -168,9 +175,12 @@
   function subVoce(x, i, r) { return sub(x.importo, vociUi[i], r, "dell'imponibile"); }
   function subPrev(r) { return sub(r.versamenti.previdenza, versUi, r, "della retribuzione"); }
 
+  function parziale(r) { return r.pagamenti < r.mensilita; }   // assunto nel corso dell'anno
+  function nomeLordo(r) { return parziale(r) ? "Lordo 2026" : "RAL"; }
+
   // cascata: parte dalla RAL, toglie o aggiunge ogni voce, arriva al netto
   function cascata(r) {
-    var scala = r.ral, corrente = r.ral, html = riga("RAL", 0, r.ral, scala, "su", eur.format(r.ral));
+    var scala = r.ral, corrente = r.ral, html = riga(nomeLordo(r), 0, r.ral, scala, "su", eur.format(r.ral));
     function meno(nome, x, sub) {
       if (x < 0.005) return;
       html += riga(nome, corrente - x, corrente, scala, "giu", "−" + eur.format(x), false, sub);
@@ -192,26 +202,27 @@
 
   // annuo, mese ordinario (media dei 12 mesi) e mensilità extra (13ª, 14ª: ciascuna)
   function tabella(r) {
-    var m = r.mensilita, vers = r.versamenti, righe = r.mesi.righe;
-    var ord = righe.slice(0, 12), ext = righe.slice(12), conExtra = ext.length > 0;
+    var m = r.pagamenti, vers = r.versamenti, righe = r.mesi.righe;
+    var ord = righe.filter(function (x) { return !x.aggiuntiva; }), ext = righe.filter(function (x) { return x.aggiuntiva; }), conExtra = ext.length > 0;
     function media(lista, f) { return lista.length ? lista.reduce(function (t, x) { return t + f(x); }, 0) / lista.length : 0; }
     function cella(x, segno) { return "<td>" + (x >= 0.005 ? (segno || "") + eur.format(x) : "–") + "</td>"; }
     // pm: {o, e} per le voci che non sono uguali su tutti i pagamenti; altrimenti annuo / mensilità
     function rg(nome, x, segno, forte, pm) {
       if (segno && x < 0.005) return "";   // niente righe a zero
-      pm = pm || {o: x / m, e: x / m};
+      // le mensilità extra maturate solo in parte pesano in proporzione
+      pm = pm || {o: x / m, e: x / m * media(ext, function (y) { return y.lordo; }) / (r.ral / m)};
       return "<tr" + (forte ? ' class="tot"' : "") + "><td>" + nome + "</td>" + cella(x, segno) + cella(pm.o, segno) + (conExtra ? cella(pm.e, segno) : "") + "</tr>";
     }
-    function solo12(x) { return {o: x / 12, e: 0}; }   // detrazioni e addizionali: solo sui 12 mesi ordinari
+    function solo12(x) { return {o: x / ord.length, e: 0}; }   // detrazioni e addizionali: solo sui 12 mesi ordinari
     function sez(titolo) { return '<tr class="sez"><th colspan="' + (conExtra ? 4 : 3) + '">' + titolo + "</th></tr>"; }
     var totale = r.altreVoci.reduce(function (t, x) { return t + x.importo; }, r.contributi + vers.previdenza + vers.sanita);
     var nettaOrd = media(ord, function (x) { return x.irpefLorda - x.detrazioni; });
     var etichettaExtra = ext.length > 1 ? ext.map(function (x) { return x.nome.replace(" mensilità", ""); }).join(" e ") + ", ciascuna" : conExtra ? ext[0].nome : "";
 
-    return '<div class="scorri"><table class="tabella"><thead><tr><th>Voce</th><th>Annuo</th><th>Mese ordinario<br><small>media sui 12 mesi</small></th>' +
+    return '<div class="scorri"><table class="tabella"><thead><tr><th>Voce</th><th>Annuo</th><th>Mese ordinario<br><small>media sui ' + ord.length + ' mesi</small></th>' +
       (conExtra ? "<th>Mensilità extra<br><small>" + etichettaExtra + "</small></th>" : "") + "</tr></thead><tbody>" +
       sez("Retribuzione") +
-      rg("RAL", r.ral, "", true) +
+      rg(nomeLordo(r), r.ral, "", true) +
       sez("Contributi e trattenute") +
       rg("Contributi INPS", r.contributi - r.fondo.importo, "−") +
       (r.fondo.importo >= 0.005 ? rg(nomeFondo() + " (" + pct3.format(r.fondo.aliquota * 100) + "%)", r.fondo.importo, "−") : "") +
@@ -255,9 +266,11 @@
         colonne.map(function (c) { return "<td>" + (x[c[0]] >= 0.005 ? c[3] + eur.format(x[c[0]]) : "–") + "</td>"; }).join("") +
         "<td><b>" + eur.format(x.netto) + "</b></td></tr>";
     }
-    var nota = "Detrazioni (lavoro, L. 207/24, familiari) e addizionali si applicano ai 12 mesi ordinari: " +
-      (righe.length > 12 ? "la " + righe.slice(12).map(function (x) { return x.nome.replace(" mensilità", ""); }).join(" e la ") + " pagano l'IRPEF piena. " : "") +
-      "Addizionali in 11 rate da gennaio (acconto comunale in 9 rate da marzo), quindi a dicembre non ci sono.";
+    var extra = righe.filter(function (x) { return x.aggiuntiva; });
+    var nota = "Detrazioni (lavoro, L. 207/24, familiari) e addizionali si applicano ai mesi ordinari: " +
+      (extra.length ? "la " + extra.map(function (x) { return x.nome.replace(" mensilità", ""); }).join(" e la ") + " pagano l'IRPEF piena. " : "") +
+      (parziale(r) ? "Assunto nel 2026: le addizionali (" + eur.format(r.addizionali.regionale + r.addizionali.comunale) + ") non sono in queste buste, si trattengono dall'anno prossimo; il netto annuo le toglie già." :
+        "Addizionali in 11 rate da gennaio (acconto comunale in 9 rate da marzo), quindi a dicembre non ci sono.");
     if (Math.abs(r.mesi.conguaglio) >= 1) nota += " A dicembre c'è un conguaglio IRPEF di " + eur.format(r.mesi.conguaglio) + ": le detrazioni superano l'imposta di un mese.";
     return '<div class="scorri"><table class="tabella larga"><thead><tr><th>Mensilità</th>' + colonne.map(function (c) { return '<th title="' + c[2] + '">' + c[1] + "</th>"; }).join("") + '<th>Netto</th></tr></thead><tbody>' +
       righe.map(function (x) { return riga(x.nome, x, x.aggiuntiva ? "agg" : ""); }).join("") +
@@ -299,6 +312,7 @@
         massimale: stato.mass,
         fondo: v.fondo,
         comune: v.comune,
+        assunzione: v.assunzione,
         altreVoci: v.voci,
         deduzioni: {previdenzaComplementare: v.eur.pl, previdenzaComplementareDitta: v.eur.pd, assistenzaSanitaria: v.eur.ps},
         familiari: {coniuge: stato.coniuge, figli21: v.f21 - v.fd, figliDisabili21: v.fd, altri: v.alt, quota: v.quota}
@@ -317,15 +331,18 @@
 
     $("riepilogo").textContent = eur.format(v.ral) + " · " + v.mensilita + " mensilità · " + $("comune").value +
       (v.fondo !== "nessuno" ? " · " + $("fondo").selectedOptions[0].text.split(",")[0] : "");
-    $("delta").textContent = "RAL " + eur.format(v.ral) + " su " + v.mensilita + " mensilità";
+    var dal = v.assunzione ? " · assunto dal " + v.assunzione.split("-").reverse().join("/") : "";
+    $("riepilogo").textContent += dal;
+    $("delta").textContent = "RAL " + eur.format(v.ral) + " su " + v.mensilita + " mensilità" + dal;
     $("kpi").textContent = eur.format(r.nettoMensile);
-    $("kpi-sub").textContent = "in media al mese · " + eur.format(r.nettoAnnuo) + " all'anno";
-    $("kpi-mesi").textContent = r.mesi.righe.length > 12 ?
-      "Mese ordinario " + eur.format(r.mesi.righe[2].netto) + " · " + r.mesi.righe.slice(12).map(function (x) { return x.nome.replace(" mensilità", "") + " " + eur.format(x.netto); }).join(" · ") : "";
+    $("kpi-sub").textContent = "in media al mese · " + eur.format(r.nettoAnnuo) + (parziale(r) ? " nel 2026" : " all'anno");
+    var ord = r.mesi.righe.filter(function (x) { return !x.aggiuntiva; }), extra = r.mesi.righe.filter(function (x) { return x.aggiuntiva; });
+    $("kpi-mesi").textContent = extra.length ?
+      "Mese ordinario " + eur.format(ord[Math.min(2, ord.length - 1)].netto) + " · " + extra.map(function (x) { return x.nome.replace(" mensilità", "") + " " + eur.format(x.netto); }).join(" · ") : "";
     $("opzioni").innerHTML = opzioni(r);
     $("mesi").innerHTML = mesi(r);
     $("rend").textContent = "Stima su base annua: in busta il singolo mese può differire di qualche euro.";
-    $("sottotitolo-cascata").textContent = "Dalla RAL, voce per voce, fino al netto annuo.";
+    $("sottotitolo-cascata").textContent = (parziale(r) ? "Dal lordo del 2026" : "Dalla RAL") + ", voce per voce, fino al netto annuo.";
     $("cascata").innerHTML = cascata(r);
     $("tabella").innerHTML = tabella(r);
     $("mob-p").textContent = eur.format(r.nettoMensile);
@@ -342,6 +359,7 @@
       if (v.quota !== 1) p.set("quota", v.quota);
       if (v.fondo !== "nessuno") p.set("fondo", v.fondo);
       if (v.comune !== COMUNE_PREDEFINITO) p.set("comune", v.comune);
+      if (v.assunzione) p.set("dataass", v.assunzione);
       history.replaceState(null, "", location.pathname + location.search + (p.toString() ? "#" + p : ""));
     } catch (e) {}
   }
@@ -364,6 +382,7 @@
     Object.keys(CAMPI).forEach(function (k) { $(k).value = CAMPI[k][0]; });
     $("voci").innerHTML = "";
     $("mens").value = MENS_PREDEFINITO;
+    $("dataass").value = DATA_PREDEFINITA;
     UNITA.forEach(function (k) { $(k + "-u").value = "p"; });
     $("famiglia").open = false;
     $("esito").hidden = true;
@@ -416,6 +435,7 @@
       if (FAMIGLIA.indexOf(k) >= 0) $("famiglia").open = true;
       if (CAMPI[k]) $(k).value = val;
       else if (k === "mens") $("mens").value = val;
+      else if (k === "dataass") $("dataass").value = val;
       else if (k === "plu" || k === "pdu") $(k.slice(0, 2) + "-u").value = val === "e" ? "e" : "p";
       else if (k === "voci") JSON.parse(val).forEach(function (x) { aggiungiVoce(x[0], x[1], x[2]); });
       else if (INTERRUTTORI.indexOf(k) >= 0) stato[k] = val === "1";

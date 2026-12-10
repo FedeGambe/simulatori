@@ -119,7 +119,7 @@ fieldset{border:0; margin:0; padding:0; min-width:0}
 .segmento input:checked + span{background:var(--scelto-bg); border-color:var(--scelto-bg); color:var(--scelto-ink); font-weight:600}
 .segmento input:focus-visible + span{outline:2px solid var(--teal); outline-offset:2px}
 
-select,input[type=number],input[type=text]{width:100%; font:inherit; color:var(--ink); background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:0 12px; min-height:44px}
+select,input[type=number],input[type=text],input[type=date]{width:100%; font:inherit; color:var(--ink); background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:0 12px; min-height:44px}
 select{appearance:none; background-image:linear-gradient(45deg,transparent 50%,var(--ink-3) 50%),linear-gradient(135deg,var(--ink-3) 50%,transparent 50%);
   background-position:calc(100% - 18px) 50%, calc(100% - 13px) 50%; background-size:5px 5px; background-repeat:no-repeat; padding-right:36px}
 input[type=number]{font-family:var(--f-data); font-variant-numeric:tabular-nums}
@@ -449,6 +449,11 @@ h1,h2,legend,.gtitolo,.titolo-sez,.testata h1{font-family:var(--f-display); lett
           </div></fieldset>
         <button type="button" class="interruttore" id="td" aria-pressed="false">Contratto a tempo determinato</button>
         <button type="button" class="interruttore" id="app" aria-pressed="false">Apprendistato</button>
+        <button type="button" class="interruttore" id="ass" aria-pressed="false" aria-controls="blocco-ass">Assunto nel corso del 2026</button>
+        <div class="campo" id="blocco-ass" hidden><label class="etichetta" for="dataass">Data di assunzione</label>
+          <input type="date" id="dataass" name="dataass" min="2026-01-01" max="2026-12-31" value="2026-01-01" aria-describedby="dataass-e">
+          <p class="aiuto">Calcola solo il 2026: mesi da quella data, 13ª e 14ª in proporzione. Inserisci la retribuzione di un anno intero.</p>
+          <p class="errore-campo" id="dataass-e" role="alert" hidden></p></div>
       </div></div>
 
       <div class="gruppo"><h2 class="gtitolo"><span class="passo">2</span>Fondi, contributi e trattenute</h2><div class="campi">
@@ -549,7 +554,7 @@ h1,h2,legend,.gtitolo,.titolo-sez,.testata h1{font-family:var(--f-display); lett
       <p><b>IRPEF:</b> scaglioni 23% fino a 28.000 €, 33% fino a 50.000 €, 43% oltre. Dall'imposta lorda si tolgono detrazioni da lavoro dipendente, ulteriore detrazione L. 207/2024 (redditi 20.000–40.000 €) e detrazioni per familiari.</p>
       <p><b>Cuneo fiscale L. 207/2024:</b> fino a 20.000 € di reddito una somma esente (7,1% / 5,3% / 4,8%) si aggiunge al netto senza tasse.</p>
       <p><b>Addizionali:</b> regionale e comunale sull'imponibile, con le aliquote del tuo comune (dati MEF). Qui sono spalmate su tutte le mensilità; in busta si trattengono in 11 rate.</p>
-      <p><b>Limiti:</b> TFR, assegno unico, buoni pasto, welfare, premi di risultato e straordinari non sono inclusi. In busta le detrazioni mensili possono differire di qualche euro per la convenzione dei giorni del software paghe; il totale annuo si riallinea a conguaglio.</p></div>
+      <p><b>Limiti:</b> TFR, assegno unico, buoni pasto, welfare, premi di risultato e straordinari non sono inclusi. In busta le detrazioni mensili possono differire di qualche euro per la convenzione dei giorni del software paghe; il totale annuo si riallinea a conguaglio. Con l'assunzione in corso d'anno si assume che non ci siano altri redditi nel 2026.</p></div>
   </section>
   </div>
 

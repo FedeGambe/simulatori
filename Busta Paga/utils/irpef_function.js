@@ -60,9 +60,14 @@ export function calcolaDetrazioni(reddito, { giorni = 365, tempoDeterminato = fa
 }
 
 // cuneo fiscale, redditi fino a 20.000: somma non tassata pagata in busta paga
-export function calcolaSommaEsente(reddito, cuneo = irpef.cuneoFiscale) {
-    const fascia = trovaFascia(reddito, cuneo.sommaEsente.fasce);
-    return fascia ? reddito * fascia.percentuale : 0;
+// il diritto dipende dal reddito effettivo, la percentuale dal reddito rapportato all'anno intero
+export function calcolaSommaEsente(reddito, giorni = 365, cuneo = irpef.cuneoFiscale) {
+    const { fasce } = cuneo.sommaEsente;
+    if (!trovaFascia(reddito, fasce)) {
+        return 0;
+    }
+    const fascia = trovaFascia(reddito * 365 / giorni, fasce) ?? fasce.at(-1);
+    return reddito * fascia.percentuale;
 }
 
 // cuneo fiscale, redditi tra 20.000 e 40.000: detrazione aggiuntiva fino a 1.000
@@ -105,7 +110,9 @@ export function calcolaDetrazioniFamiliari(reddito, { coniuge = false, figli21 =
 export function calcolaIrpef(reddito, opzioni = {}) {
     const lorda = calcolaIrpefLorda(reddito);
     const detrazioni = calcolaDetrazioni(reddito, opzioni);
-    const ulterioreDetrazione = calcolaUlterioreDetrazione(reddito);
+    const { giorni = 365 } = opzioni;
+    // l'ulteriore detrazione è rapportata ai giorni di lavoro
+    const ulterioreDetrazione = calcolaUlterioreDetrazione(reddito) * giorni / 365;
     const detrazioniFamiliari = calcolaDetrazioniFamiliari(reddito, opzioni.familiari);
     // le detrazioni non possono portare l'imposta sotto zero
     const netta = Math.max(0, lorda - detrazioni - ulterioreDetrazione - detrazioniFamiliari);
@@ -117,7 +124,7 @@ export function calcolaIrpef(reddito, opzioni = {}) {
         ulterioreDetrazione: arrotonda(ulterioreDetrazione),
         detrazioniFamiliari: arrotonda(detrazioniFamiliari),
         netta: arrotonda(netta),
-        sommaEsente: arrotonda(calcolaSommaEsente(reddito)),
+        sommaEsente: arrotonda(calcolaSommaEsente(reddito, giorni)),
         aliquotaMedia: reddito > 0 ? arrotonda((netta / reddito) * 100) : 0,
     };
 }
