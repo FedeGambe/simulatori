@@ -156,6 +156,9 @@ if (import.meta.main) {
     console.assert(Math.abs(settembre.netto - 1620.53) < 3, "settembre come in busta", settembre.netto);
     console.assert(a.mesi.righe.length === 12 && a.mesi.righe[0].nome === "Marzo", "marzo-dicembre + 13ª e 14ª");
     console.assert(Math.abs(a.mesi.righe.reduce((t, x) => t + x.netto, 0) - a.nettoAnnuo - a.addizionali.regionale - a.addizionali.comunale) < 0.01, "somma mesi");
+    // focus imponibile: 1.000 in più al fondo costano meno di 1.000 di netto
+    const costo = r.nettoAnnuo - calcolaNetto(30000, { ...base, deduzioni: { previdenzaComplementare: 1000 / 14 } }).nettoAnnuo;
+    console.assert(costo > 500 && costo < 800, "versamento extra al fondo", costo);
     // figli21: 1 figlio a 30.000 → 950 × 65/95 ≈ 650
     console.log(calcolaNetto(30000, { ...base, familiari: { figli21: 1 } }).irpef.detrazioniFamiliari);
 }

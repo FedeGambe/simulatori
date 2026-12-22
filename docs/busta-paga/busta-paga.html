@@ -409,6 +409,13 @@ h1,h2,legend,.gtitolo,.titolo-sez,.testata h1{font-family:var(--f-display); lett
 .come .formula{margin:8px 0; padding:10px 14px; border-radius:8px; background:var(--surface-2); font-weight:600; color:var(--ink)}
 .come ul{margin:6px 0; padding-left:20px}
 .come td{white-space:normal}
+#p-imp .campo{max-width:22em; margin:14px 0}
+#p-imp .kpi{margin:0}
+#p-imp .formula{padding:10px 14px; border-radius:8px; background:var(--blu-soft); font-weight:600}
+/* una scheda alla volta; dopo il calcolo resta solo la data di aggiornamento */
+#spiegazione .schede{margin-top:0}
+.pagina:has(#esito:not([hidden])) :is(.intro, #dati-modello li:not(:nth-child(2))){display:none}
+.pagina:has(#esito:not([hidden])) #dati-modello{margin-top:14px}
 </style>
 <script>try{document.documentElement.dataset.theme=localStorage.theme||"light"}catch{document.documentElement.dataset.theme="light"}</script>
 </head>
@@ -546,17 +553,28 @@ h1,h2,legend,.gtitolo,.titolo-sez,.testata h1{font-family:var(--f-display); lett
     <p class="confronto" id="rend"></p>
   </section>
 
-  <section class="scheda riga-sotto capitolo" id="spiegazione" data-titolo="Dalla RAL al netto">
-    <h2>Dalla RAL al netto</h2>
-    <p class="sottotitolo" id="sottotitolo-cascata"></p>
-    <div class="cascata" id="cascata"></div>
-    <p class="legenda"><span><i style="background:var(--verde)"></i>Entrate</span><span><i style="background:var(--rosso)"></i>Trattenute</span><span><i style="background:var(--teal)"></i>Netto</span></p>
+  <section class="scheda riga-sotto capitolo" id="spiegazione" data-titolo="Nel dettaglio">
     <div class="schede" role="tablist" aria-label="Approfondimenti">
-      <button type="button" role="tab" class="scheda-tab" id="t-mesi" aria-controls="p-mesi" aria-selected="true">Mese per mese</button>
-      <button type="button" role="tab" class="scheda-tab" id="t-dettaglio" aria-controls="p-dettaglio" aria-selected="false">Dettaglio del calcolo</button>
+      <button type="button" role="tab" class="scheda-tab" id="t-voce" aria-controls="p-voce" aria-selected="true">Voce per voce</button>
+      <button type="button" role="tab" class="scheda-tab" id="t-mesi" aria-controls="p-mesi" aria-selected="false">Mese per mese</button>
+      <button type="button" role="tab" class="scheda-tab" id="t-imp" aria-controls="p-imp" aria-selected="false">Abbassa imponibile</button>
     </div>
-    <div class="pannello" role="tabpanel" id="p-mesi" aria-labelledby="t-mesi"><div id="mesi"></div></div>
-    <div class="pannello" role="tabpanel" id="p-dettaglio" aria-labelledby="t-dettaglio" hidden><div id="tabella"></div></div>
+    <div class="pannello" role="tabpanel" id="p-voce" aria-labelledby="t-voce">
+      <p class="sottotitolo" id="sottotitolo-cascata"></p>
+      <div class="cascata" id="cascata"></div>
+      <p class="legenda"><span><i style="background:var(--verde)"></i>Entrate</span><span><i style="background:var(--rosso)"></i>Trattenute</span><span><i style="background:var(--teal)"></i>Netto</span></p>
+      <h3>Dettaglio del calcolo</h3><div id="tabella"></div>
+    </div>
+    <div class="pannello" role="tabpanel" id="p-mesi" aria-labelledby="t-mesi" hidden><div id="mesi"></div></div>
+    <div class="pannello" role="tabpanel" id="p-imp" aria-labelledby="t-imp" hidden>
+    <p class="sottotitolo">È la cifra su cui paghi IRPEF e addizionali. Versando al fondo pensione la abbassi.</p>
+    <p class="kpi num" id="imp">–</p>
+    <p class="kpi-sub" id="imp-sub"></p>
+    <div class="campo"><label class="etichetta" for="extra">Versamento extra al fondo pensione, all'anno</label>
+      <div class="con-unita corto"><input type="number" id="extra" inputmode="decimal" min="0" step="100" value="1000"><span class="unita">€</span></div></div>
+    <div id="confronto-imp" aria-live="polite"></div>
+    <p class="nota">Ipotesi: versamento trattenuto in busta. Se versi per conto tuo e deduci nel 730 le detrazioni non cambiano e il risparmio può essere diverso. Il fondo ha poi la sua tassazione all'uscita: vedi il <a href="../fondo-pensione/fondo-pensione.html">simulatore fondo pensione</a>.</p>
+    </div>
   </section>
   </div>
 
@@ -645,9 +663,9 @@ h1,h2,legend,.gtitolo,.titolo-sez,.testata h1{font-family:var(--f-display); lett
   <a href="#risultato">Vedi perché</a>
 </div>
 
-<script src="comuni.js?v=3"></script>
-<script src="script.js?v=3"></script>
-<script src="dashboard.js?v=3"></script>
+<script src="comuni.js?v=5"></script>
+<script src="script.js?v=5"></script>
+<script src="dashboard.js?v=5"></script>
 <script>
 (function () {
   var barra = document.getElementById("barra");

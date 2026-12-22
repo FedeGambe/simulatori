@@ -279,19 +279,45 @@
   }
 
   function opzioni(r) {
-    var prelievo = r.ral - r.nettoAnnuo;
     var imposte = r.irpef.netta + r.addizionali.regionale + r.addizionali.comunale;
     var cuneo = r.irpef.sommaEsente + r.irpef.ulterioreDetrazione;
     var voci = [
-      ["Netto annuo", eur.format(r.nettoAnnuo), "Pari a " + pct.format(r.nettoAnnuo / r.ral * 100) + "% della RAL", true],
       ["Contributi INPS", eur.format(r.contributi), pct.format(r.contributi / r.ral * 100) + "% della RAL" + (r.fondo.importo >= 0.005 ? " · di cui fondo " + eur.format(r.fondo.importo) : ""), false],
-      ["IRPEF e addizionali", eur.format(imposte), "IRPEF " + eur.format(r.irpef.netta) + " · addizionali " + eur.format(r.addizionali.regionale + r.addizionali.comunale), false],
-      ["Prelievo complessivo", pct.format(prelievo / r.ral * 100) + "%", eur.format(prelievo) + " tra contributi, imposte e trattenute", false]
+      ["IRPEF e addizionali", eur.format(imposte), "IRPEF " + eur.format(r.irpef.netta) + " · addizionali " + eur.format(r.addizionali.regionale + r.addizionali.comunale), false]
     ];
-    if (cuneo >= 0.005) voci.splice(3, 0, ["Cuneo fiscale L. 207/24", eur.format(cuneo), r.irpef.sommaEsente > 0 ? "Somma esente in busta, non tassata" : "Ulteriore detrazione sull'IRPEF", false]);
+    if (cuneo >= 0.005) voci.push( ["Cuneo fiscale L. 207/24", eur.format(cuneo), r.irpef.sommaEsente > 0 ? "Somma esente in busta, non tassata" : "Ulteriore detrazione sull'IRPEF", false]);
     return voci.map(function (x) {
       return '<li class="' + (x[3] ? "best" : "") + '"><span>' + x[0] + "</span><b>" + x[1] + "</b><small>" + x[2] + "</small></li>";
     }).join("");
+  }
+
+  // focus imponibile: stesso calcolo, con un versamento annuo in più al fondo pensione
+  var ultimo;   // {ral, opz, r} dell'ultimo risultato valido
+  function focus() {
+    if (!ultimo) return;
+    var r = ultimo.r, opz = ultimo.opz, x = Math.max(0, parseFloat($("extra").value) || 0), d = opz.deduzioni;
+    var n = Busta.calcolaNetto(ultimo.ral, Object.assign({}, opz, {deduzioni: Object.assign({}, d, {previdenzaComplementare: d.previdenzaComplementare + x / r.pagamenti})}));
+    $("imp").textContent = eur.format(r.imponibileFiscale);
+    var i = r.imponibileFiscale;
+    $("imp-sub").textContent = "imponibile IRPEF annuo · aliquota sull'ultimo euro: " + (i > 50000 ? "43%" : i > 28000 ? "33%" : "23%");
+    function add(y) { return y.addizionali.regionale + y.addizionali.comunale; }
+    var righe = [
+      ["Imponibile IRPEF", r.imponibileFiscale, n.imponibileFiscale],
+      ["IRPEF netta", r.irpef.netta, n.irpef.netta],
+      ["Addizionali", add(r), add(n)],
+      ["Somma esente L. 207/24", r.irpef.sommaEsente, n.irpef.sommaEsente],
+      ["Versato al fondo (tua quota)", r.versamenti.previdenza, n.versamenti.previdenza],
+      ["Netto annuo in busta", r.nettoAnnuo, n.nettoAnnuo]
+    ];
+    function diff(y) { return Math.abs(y) < 0.005 ? "–" : (y > 0 ? "+" : "−") + eur.format(Math.abs(y)); }
+    var costo = r.nettoAnnuo - n.nettoAnnuo;
+    // quanto resta deducibile nell'anno, tolti quota ditta e versamenti già inseriti
+    var spazio = Math.max(0, Busta.calcolaDeduzioni({previdenzaComplementare: 1e9, previdenzaComplementareDitta: d.previdenzaComplementareDitta, mensilita: opz.mensilita}) - d.previdenzaComplementare) * r.pagamenti;
+    $("confronto-imp").innerHTML = (x > spazio + 0.5 ? '<p class="avviso">Deducibili ancora ' + eur.format(spazio) + ": la parte oltre non abbassa l'imponibile.</p>" : "") +
+      '<div class="scorri"><table class="tabella"><thead><tr><th>Annuo</th><th>Oggi</th><th>Con extra</th><th>Differenza</th></tr></thead><tbody>' +
+      righe.map(function (y) { return "<tr><td>" + y[0] + "</td><td>" + eur.format(y[1]) + "</td><td>" + eur.format(y[2]) + "</td><td>" + diff(y[2] - y[1]) + "</td></tr>"; }).join("") +
+      "</tbody></table></div>" +
+      (x > 0 ? '<p class="formula">Metti ' + eur.format(x) + " nel fondo, il netto scende di " + eur.format(costo) + ": " + eur.format(x - costo) + " li recuperi dal fisco (" + pct.format((x - costo) / x * 100) + "%).</p>" : "");
   }
 
   // 3. ricalcolo tutto e ridisegno
@@ -303,9 +329,9 @@
       $("avviso").innerHTML = '<p class="avviso">Correggi i campi evidenziati: sotto resta l\'ultimo risultato valido.</p>';
       return;
     }
-    var r;
+    var r, opz;
     try {
-      r = Busta.calcolaNetto(v.ral, {
+      r = Busta.calcolaNetto(v.ral, opz = {
         mensilita: v.mensilita,
         tempoDeterminato: stato.td,
         apprendista: stato.app,
@@ -322,6 +348,8 @@
       $("avviso").innerHTML = '<p class="avviso">' + e.message + "</p>";
       return;
     }
+    ultimo = {ral: v.ral, opz: opz, r: r};
+    focus();
     vociUi = v.vociUi;
     versUi = {t: $("pl-u").value, n: v.pl};
     box.classList.remove("inattivo");
@@ -398,6 +426,7 @@
   }
 
   // 4. eventi
+  $("extra").addEventListener("input", focus);
   $("profilo").addEventListener("input", function (e) { if (e.target.id === "comune") suggerisci(); aggiorna(); });
   $("profilo").addEventListener("submit", function (e) { e.preventDefault(); invia(); });
   INTERRUTTORI.forEach(function (id) {
@@ -415,13 +444,12 @@
   $("voci").addEventListener("click", function (e) {
     if (e.target.classList.contains("v-x")) { e.target.parentNode.remove(); aggiorna(); }
   });
-  // schede sotto il risultato: una alla volta, un secondo clic la richiude
+  // schede sotto il risultato: sempre una sola aperta
   var schede = [].slice.call(document.querySelectorAll(".scheda-tab"));
   schede.forEach(function (t) {
     t.addEventListener("click", function () {
-      var apri = t.getAttribute("aria-selected") !== "true";
       schede.forEach(function (x) {
-        var su = apri && x === t;
+        var su = x === t;
         x.setAttribute("aria-selected", su);
         $(x.getAttribute("aria-controls")).hidden = !su;
       });
