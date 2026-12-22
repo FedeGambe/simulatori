@@ -448,7 +448,9 @@
   mostraInterruttori();
   suggerisci();
 
-  var dati = [["Anno fiscale", Busta.anno], ["IRPEF", "23% · 33% · 43%"], ["Cuneo fiscale", "L. 207/2024"],
+  var aggiornato = Busta.aggiornato.split("-").reverse().join("/");
+  $("aggiornato").textContent = aggiornato;
+  var dati = [["Anno fiscale", Busta.anno], ["Aggiornato al", aggiornato], ["IRPEF", "23% · 33% · 43%"], ["Cuneo fiscale", "L. 207/2024"],
     ["Comuni", num.format(Object.keys(window.COMUNI.comuni).length)]];
   $("dati-modello").innerHTML = dati.map(function (d) { return "<li>" + d[0] + " <b>" + d[1] + "</b></li>"; }).join("");
 

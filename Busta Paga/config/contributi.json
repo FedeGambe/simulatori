@@ -21,8 +21,8 @@
     "massimale": 122295
   },
   "deduzioni": {
-    "fonte": "Art. 10 c. 1 lett. e-bis e art. 51 c. 2 lett. a TUIR",
-    "previdenzaComplementare": { "limite": 5164.57 },
+    "fonte": "Art. 8 c. 4 D.Lgs. 252/2005 (5.300 € dal 2026, L. 199/2025) e art. 51 c. 2 lett. a TUIR",
+    "previdenzaComplementare": { "limite": 5300 },
     "assistenzaSanitaria": { "limite": 3615.2 }
   }
 }
