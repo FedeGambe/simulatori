@@ -14,8 +14,8 @@
   --teal:#c98a1e; --teal-ink:#8a5a0f; --teal-soft:#f5e6c8; --rosso:#c4532d; --rosso-ink:#a8401f; --rosso-soft:#f6dfd4; --sabbia:#cbb994;
   --scelto-bg:#1f4a39; --scelto-ink:#f4ecd8; --arancio:#e8a33d; --su-arancio:#11140f; --verde:#2f6b52; --verde-ink:#1f4a39; --verde-soft:#dbe8df;
   --ombra:0 1px 2px rgba(17,32,26,.04), 0 8px 24px -12px rgba(17,32,26,.14);
-  --f-display:Georgia,"Times New Roman",serif;
-  --f-body:"Inter",system-ui,sans-serif;
+  --f-display:"Schibsted Grotesk","Instrument Sans",system-ui,sans-serif;
+  --f-body:"Instrument Sans",system-ui,sans-serif;
   --f-data:ui-monospace,Consolas,monospace;
 }
 :root[data-theme="dark"]{
@@ -30,7 +30,7 @@ body{margin:0; color:var(--ink); font:16px/1.55 var(--f-body); min-height:100vh;
 body::before{content:""; position:fixed; inset:0; pointer-events:none; z-index:-1; opacity:.55;
   background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .45 0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E")}
 .pagina{max-width:1200px; margin:0 auto; padding:24px 16px 96px}
-h1,h2,h3,legend{font-family:var(--f-display); letter-spacing:-.03em}
+h1,h2,h3,legend{font-family:var(--f-display); letter-spacing:-.02em}
 h2{font-size:1.05rem; font-weight:800; margin:0; line-height:1.2}
 .num{font-family:var(--f-data); font-variant-numeric:tabular-nums}
 a{color:var(--teal-ink)}
@@ -44,7 +44,7 @@ button{font:inherit; color:inherit; cursor:pointer}
 .barra.compatta{background:color-mix(in srgb, var(--bg) 60%, transparent); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); box-shadow:0 1px 0 var(--line)}
 .dove{flex:1; min-width:0; opacity:0; transform:translateY(-6px); transition:opacity .25s, transform .25s; pointer-events:none}
 .barra.compatta .dove{opacity:1; transform:none; pointer-events:auto}
-.dove .progetto{display:block; width:max-content; max-width:100%; font:600 .68rem/1.3 var(--f-data); letter-spacing:.08em; text-transform:uppercase;
+.dove .progetto{display:block; width:max-content; max-width:100%; font:600 .68rem/1.3 var(--f-data);
   color:var(--ink-3); text-decoration:none; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
 .dove .progetto:hover{color:var(--ink)}
 .posizione{font:700 1rem/1.3 var(--f-display); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; position:relative; padding-left:16px; min-height:1.3em}
@@ -53,7 +53,7 @@ button{font:inherit; color:inherit; cursor:pointer}
 .avanzamento{position:absolute; left:0; bottom:0; width:100%; height:3px; background:var(--colore-parte);
   transform-origin:left; transform:scaleX(var(--avanzamento,0)); opacity:0; transition:opacity .25s}
 .barra.compatta .avanzamento{opacity:1}
-.bottone-barra{font:600 .8rem/1 var(--f-data); letter-spacing:.08em; text-transform:uppercase; color:var(--ink); background:none; border:1px solid var(--ink); border-radius:999px;
+.bottone-barra{font:600 .8rem/1 var(--f-data); color:var(--ink); background:none; border:1px solid var(--ink); border-radius:999px;
   padding:8px 12px; cursor:pointer; text-decoration:none; white-space:nowrap; display:inline-flex; align-items:center; gap:8px}
 .bottone-barra:hover{background:var(--ink); color:var(--bg)}
 .firma{display:flex; align-items:center; gap:12px; color:var(--ink); text-decoration:none; font:600 .9rem/1 var(--f-data)case}
@@ -136,7 +136,7 @@ input[aria-invalid=true]{border-color:var(--rosso); background:var(--rosso-soft)
 /* Risultato */
 .risultato{display:flex; flex-direction:column; min-width:0}
 .risultato .delta{font:400 .78rem/1.4 var(--f-body); color:var(--ink-2); margin:4px 0 0}
-.kpi{font:800 clamp(2.2rem,5vw,2.9rem)/1.05 var(--f-display); letter-spacing:-.03em; color:var(--teal-ink); margin:10px 0 2px; font-variant-numeric:tabular-nums}
+.kpi{font:800 clamp(2.2rem,5vw,2.9rem)/1.05 var(--f-display); letter-spacing:-.02em; color:var(--teal-ink); margin:10px 0 2px; font-variant-numeric:tabular-nums}
 .kpi-sub{font:600 .88rem var(--f-data); color:var(--ink-2); margin:0}
 .opzioni{list-style:none; padding:0; margin:16px 0 0; display:grid; gap:10px; grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
 .opzioni li{display:flex; flex-direction:column; gap:2px; padding:10px 14px; border-radius:10px; background:var(--surface-2); font-size:.85rem; border:1px solid transparent}
@@ -175,11 +175,11 @@ details.metodo p{margin:6px 0}
 .tabella{width:100%; border-collapse:collapse; margin:8px 0; font-size:.84rem}
 .tabella th,.tabella td{padding:6px 8px; border-bottom:1px solid var(--line); text-align:right}
 .tabella th:first-child,.tabella td:first-child{text-align:left; font-weight:500}
-.tabella thead th{font:600 .72rem var(--f-data); letter-spacing:.06em; text-transform:uppercase; color:var(--ink-3)}
+.tabella thead th{font:600 .72rem var(--f-data); color:var(--ink-3)}
 .tabella td{font-family:var(--f-data); font-variant-numeric:tabular-nums}
 
 /* Famiglia comprimibile, altre voci */
-.famiglia summary{cursor:pointer; list-style:none; min-height:44px; margin-bottom:0; font:800 1.02rem/1.2 var(--f-display); letter-spacing:-.03em}
+.famiglia summary{cursor:pointer; list-style:none; min-height:44px; margin-bottom:0; font:800 1.02rem/1.2 var(--f-display); letter-spacing:-.02em}
 .famiglia summary::-webkit-details-marker{display:none}
 .famiglia summary::after{content:"+"; margin-left:auto; font:600 1.2rem var(--f-data); color:var(--ink-3)}
 .famiglia[open] summary{margin-bottom:16px}
@@ -201,7 +201,7 @@ details.metodo p{margin:6px 0}
 /* Dati comprimibili e invio */
 .dati > summary{list-style:none; cursor:pointer; display:flex; align-items:center; gap:14px; min-height:44px}
 .dati > summary::-webkit-details-marker{display:none}
-.dati > summary::after{content:"Comprimi"; flex:none; font:600 .78rem var(--f-data); letter-spacing:.08em; text-transform:uppercase; border:1px solid var(--ink-3); border-radius:999px; padding:9px 14px; margin-left:auto}
+.dati > summary::after{content:"Comprimi"; flex:none; font:600 .78rem var(--f-data); border:1px solid var(--ink-3); border-radius:999px; padding:9px 14px; margin-left:auto}
 .dati:not([open]) > summary::after{content:"Modifica"; background:var(--scelto-bg); color:var(--scelto-ink); border-color:var(--scelto-bg)}
 .dati > summary h2{font-size:1.15rem; flex:none}
 .dati .riepilogo{display:none; min-width:0; color:var(--ink-2); font-size:.92rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
@@ -230,13 +230,13 @@ details.metodo p{margin:6px 0}
 .tabella tr.agg td{background:var(--surface-2)}
 .nota{font-size:.82rem; color:var(--ink-3); margin:6px 0}
 
-.ripristina{border:1px solid var(--rosso); background:var(--rosso-soft); color:var(--rosso-ink); border-radius:999px; padding:9px 12px; font:600 .78rem var(--f-data); letter-spacing:.08em; text-transform:uppercase; transition:background .15s, color .15s}
+.ripristina{border:1px solid var(--rosso); background:var(--rosso-soft); color:var(--rosso-ink); border-radius:999px; padding:9px 12px; font:600 .78rem var(--f-data); transition:background .15s, color .15s}
 .ripristina:hover{background:var(--rosso); color:#fff}
 .dati[open] .ripr-s{display:none}
 .dati > summary .ripr-s{margin-left:auto}
 .dati:not([open]) > summary::after{margin-left:0}
 .azioni-form{display:flex; justify-content:center; gap:12px}
-.azioni-form button{flex:0 0 220px; min-height:48px; padding:0 12px; border-radius:999px; font:600 .78rem var(--f-data); letter-spacing:.08em; text-transform:uppercase}
+.azioni-form button{flex:0 0 220px; min-height:48px; padding:0 12px; border-radius:999px; font:600 .78rem var(--f-data);}
 .azioni-form .invia{border:1px solid var(--scelto-bg)}
 @media (max-width:520px){ .azioni-form button{flex:1 1 0} .dati > summary{flex-wrap:wrap} .dati:not([open]) > summary .riepilogo{order:5; flex:1 0 100%; white-space:normal} }
 .tabella.larga tr.tot td{border-top:2px solid var(--ink-3); background:var(--surface-2); padding-top:14px; padding-bottom:14px; font-weight:700; color:var(--ink)}
@@ -279,7 +279,7 @@ details.metodo p{margin:6px 0}
   min-height:44px; display:inline-flex; align-items:center; text-decoration:none; font-weight:600; font-size:.88rem}
 @media (min-width:1000px){ .barra-mobile{display:none} }
 
-footer{margin-top:48px; padding-top:18px; border-top:3px solid var(--ink); color:var(--ink-3); font:600 .78rem/1.6 var(--f-data); text-transform:uppercase; letter-spacing:.06em}
+footer:not(.piede){margin-top:48px; padding-top:18px; border-top:3px solid var(--ink); color:var(--ink-3); font:600 .78rem/1.6 var(--f-data);}
 footer a{color:inherit} footer a:hover{color:var(--arancio)}
 footer .firma{margin-top:14px}
 @media (max-width:560px){ .solo-largo{display:none} }
@@ -301,7 +301,7 @@ footer .firma{margin-top:14px}
   .banner .soggetto.largo{top:0; bottom:0; right:0; width:50vw; height:100%; object-fit:cover; object-position:100% 50%}  /* largo metà schermo, ritagliato sopra e sotto */
 }
 .banner h1{margin:0; padding:0; border:0; color:var(--banner-testo); font-size:clamp(1.9rem,4.6vw,3.2rem); font-weight:800; line-height:1.05; max-width:16ch; text-wrap:balance}
-.banner p{margin:10px 0 0; color:var(--banner-testo); font:600 .8rem/1.3 var(--f-data); letter-spacing:.08em; text-transform:uppercase; max-width:52ch}
+.banner p{margin:10px 0 0; color:var(--banner-testo); font:600 .8rem/1.3 var(--f-data); max-width:52ch}
 @media (max-width:700px){
   .banner{display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:auto auto auto}
   .banner .dentro{display:contents}
@@ -315,7 +315,7 @@ footer .firma{margin-top:14px}
 }
 /* /BANNER A DUE LIVELLI */
 :root{--banner-fondo:#1f4a39; --banner-testo:#f4ecd8}  /* colore di fondo di banner_sfondo.svg e colore del titolo sopra */
-.banner h1 em{color:#e8a33d; font-style:italic}
+.banner h1 em{color:#e8a33d; font-style:normal}
 /* FONT MOBILE (telefono, fino a 700px): gerarchia titolo > titoli di sezione > testo > etichette > note */
 @media (max-width:700px){
   h1, .banner h1{font-size:clamp(1.9rem,8.5vw,2.25rem)}
@@ -351,7 +351,7 @@ footer .firma{margin-top:14px}
   --g1:var(--bg); --g2:var(--bg); --g3:var(--bg); --sabbia:var(--ink-3); --scelto-bg:var(--ink); --scelto-ink:var(--bg); --giallo:var(--ambra); --su-arancio:#fff;
   --teal:var(--cat1); --teal-ink:var(--cat1-ink); --teal-soft:var(--cat1-soft); --arancio:var(--cat3);
   --libero:var(--cat2); --libero-ink:var(--cat2-ink); --libero-soft:var(--cat2-soft);
-  --f-body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif; --f-display:var(--f-body); --f-data:var(--f-body);
+  --f-body:"Instrument Sans",system-ui,sans-serif; --f-display:var(--f-body); --f-data:var(--f-body);
 }
 body{background:var(--bg); font:16px/1.6 var(--f-body); font-variant-numeric:tabular-nums}
 body::before{display:none}
@@ -364,8 +364,8 @@ input[type=range]{accent-color:var(--blu)}
 .posizione::before{background:var(--blu)}
 /* testata solo testo */
 .pagina{padding-top:calc(var(--barra) + 40px)}
-.testata .occhiello{margin:0; font-size:.75rem; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-3)}
-.testata h1{font-size:clamp(2.4rem,5.4vw,4rem); font-weight:750; line-height:1.05; letter-spacing:-.035em; margin:10px 0 0; padding:0; border:0; text-wrap:balance}
+.testata .occhiello{margin:0; font-size:.75rem; font-weight:600; color:var(--ink-3)}
+.testata h1{font-size:clamp(2.4rem,5.4vw,4rem); font-weight:700; line-height:1.05; letter-spacing:-.02em; margin:10px 0 0; padding:0; border:0; text-wrap:balance}
 .testata h1 em{color:var(--marchio); font-style:normal}
 @media (max-width:700px){ .testata h1{font-size:clamp(2.1rem,9.5vw,2.4rem)} }
 .intro{margin:12px 0 18px; font-size:1.05rem}
@@ -383,7 +383,7 @@ input[type=range]{accent-color:var(--blu)}
 .risultato.giu{--esito:var(--rosso); --esito-soft:var(--rosso-soft)}
 /* niente barra mobile né banner: i risultati compaiono dopo il form */
 .barra-mobile{display:none !important}
-footer{border-top:1px solid var(--line); font:400 .85rem/1.6 var(--f-body); text-transform:none; letter-spacing:0; color:var(--ink-3)}
+footer:not(.piede){border-top:1px solid var(--line); font:400 .85rem/1.6 var(--f-body); text-transform:none; letter-spacing:0; color:var(--ink-3)}
 footer a:hover,.firma:hover{color:var(--marchio)}
 .firma{font:600 .9rem/1 var(--f-body); letter-spacing:0}
 /* pulsanti: niente maiuscoletto; Ripristina neutro (il rosso è solo per le perdite) */
@@ -393,7 +393,7 @@ footer a:hover,.firma:hover{color:var(--marchio)}
 
 /* === COLORI DELLA COVER (verde bosco, oro, corallo, crema) ===
    verde = guadagni · rosso = quanto versi/costi · verde bosco della cover = interfaccia e valore principale ·
-   oro = contributo dell'azienda · corallo e bruno = altre serie dei grafici. Titoli in Georgia come il sito. */
+   oro = contributo dell'azienda · corallo e bruno = altre serie dei grafici. Titoli in Schibsted Grotesk come il sito. */
 :root{
   --bg:#fbfaf7; --surface:#ffffff; --surface-2:#f1f3ee; --ink:#18221c; --ink-2:#3e4a42; --ink-3:#6d7a70; --line:#e2e6df; --track:#e9ece5;
   --verde:#2f7d3a; --verde-ink:#1f6a2c; --verde-soft:#e3f0dc; --rosso:#c0392b; --rosso-ink:#b0301f; --rosso-soft:#f8e1dc;
@@ -406,10 +406,10 @@ footer a:hover,.firma:hover{color:var(--marchio)}
   --blu:#6fbf98; --blu-ink:#8fd3b0; --blu-soft:#16271f; --marchio:#f08571;
   --cat1:#f0b65a; --cat1-ink:#f5c97f; --cat1-soft:#2e2412; --cat2:#f4ad90; --cat2-ink:#f7c2ad; --cat2-soft:#33211a; --cat3:#c9b27a; --cat4:#8f8466;
 }
-:root,:root[data-theme]{--f-display:Georgia,"Times New Roman",serif; --sabbia:var(--cat4)}
+:root,:root[data-theme]{--f-display:"Schibsted Grotesk","Instrument Sans",system-ui,sans-serif; --sabbia:var(--cat4)}
 h1,h2,legend,.gtitolo,.titolo-sez,.testata h1{font-family:var(--f-display); letter-spacing:-.02em}
 .testata h1{font-weight:800}
-.testata h1 em{font-style:italic; color:var(--blu)}
+.testata h1 em{font-style:normal; color:var(--blu)}
 .kpi{font-family:var(--f-display); color:var(--blu-ink)}
 /* ROI: riquadro verde bosco con i due valori su fondo chiaro */
 .roi{background:var(--blu-soft); border-color:var(--blu); color:var(--blu-ink)}

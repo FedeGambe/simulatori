@@ -14,8 +14,8 @@
   --teal:#c98a12; --teal-ink:#7a5200; --teal-soft:#f6e7b3; --rosso:#a8301a; --rosso-ink:#a8301a; --rosso-soft:#f3d9d0; --sabbia:#d9c98f;
   --scelto-bg:#14110a; --scelto-ink:#f6efd9; --giallo:#e8b923; --arancio:#c98a12; --verde:#2f7d3a; --verde-ink:#1f6a2c; --verde-soft:#dcebd5;
   --ombra:0 1px 2px rgba(20,17,10,.04), 0 8px 24px -12px rgba(20,17,10,.14);
-  --f-display:Georgia,"Times New Roman",serif;
-  --f-body:"Inter",system-ui,sans-serif;
+  --f-display:"Schibsted Grotesk","Instrument Sans",system-ui,sans-serif;
+  --f-body:"Instrument Sans",system-ui,sans-serif;
   --f-data:ui-monospace,Consolas,monospace;
 }
 :root[data-theme="dark"]{
@@ -30,9 +30,9 @@ body{margin:0; color:var(--ink); font:16px/1.55 var(--f-body); min-height:100vh;
 body::before{content:""; position:fixed; inset:0; pointer-events:none; z-index:-1; opacity:.55;
   background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .45 0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E")}
 .pagina{max-width:1200px; margin:0 auto; padding:24px 16px 96px}
-h1,h2,legend{font-family:var(--f-display); letter-spacing:-.03em}
+h1,h2,legend{font-family:var(--f-display); letter-spacing:-.02em}
 h1{font-size:clamp(2rem,5vw,3.4rem); font-weight:800; line-height:1.05; margin:10px 0 0; padding-bottom:14px; border-bottom:3px solid var(--ink); text-wrap:balance}
-h1 em{color:var(--rosso-ink); font-style:italic}
+h1 em{color:var(--rosso-ink); font-style:normal}
 h2{font-size:1.05rem; font-weight:800; margin:0; line-height:1.2}
 .num{font-family:var(--f-data); font-variant-numeric:tabular-nums}
 a{color:var(--teal-ink)}
@@ -46,7 +46,7 @@ button{font:inherit; color:inherit; cursor:pointer}
 .barra.compatta{background:color-mix(in srgb, var(--bg) 60%, transparent); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); box-shadow:0 1px 0 var(--line)}
 .dove{flex:1; min-width:0; opacity:0; transform:translateY(-6px); transition:opacity .25s, transform .25s; pointer-events:none}
 .barra.compatta .dove{opacity:1; transform:none; pointer-events:auto}
-.dove .progetto{display:block; width:max-content; max-width:100%; font:600 .68rem/1.3 var(--f-data); letter-spacing:.08em; text-transform:uppercase;
+.dove .progetto{display:block; width:max-content; max-width:100%; font:600 .68rem/1.3 var(--f-data);
   color:var(--ink-3); text-decoration:none; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
 .dove .progetto:hover{color:var(--ink)}
 .posizione{font:700 1rem/1.3 var(--f-display); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; position:relative; padding-left:16px; min-height:1.3em}
@@ -56,7 +56,7 @@ button{font:inherit; color:inherit; cursor:pointer}
   transform-origin:left; transform:scaleX(var(--avanzamento,0)); opacity:0; transition:opacity .25s}
 .barra.compatta .avanzamento{opacity:1}
 @media (prefers-reduced-motion: reduce){ .barra,.dove,.avanzamento{transition:none} }
-.bottone-barra{font:600 .8rem/1 var(--f-data); letter-spacing:.08em; text-transform:uppercase; color:var(--ink); background:none; border:1px solid var(--ink); border-radius:999px;
+.bottone-barra{font:600 .8rem/1 var(--f-data); color:var(--ink); background:none; border:1px solid var(--ink); border-radius:999px;
   padding:8px 12px; cursor:pointer; text-decoration:none; white-space:nowrap; display:inline-flex; align-items:center; gap:8px}
 .bottone-barra:hover{background:var(--ink); color:var(--bg)}
 @media (max-width:560px){ .solo-largo{display:none} }
@@ -199,7 +199,7 @@ details.metodo p{margin:6px 0}
   min-height:44px; display:inline-flex; align-items:center; text-decoration:none; font-weight:600; font-size:.88rem}
 @media (min-width:980px){ .barra-mobile{display:none} }
 
-footer{margin-top:48px; padding-top:18px; border-top:3px solid var(--ink); color:var(--ink-3); font:600 .78rem/1.6 var(--f-data); text-transform:uppercase; letter-spacing:.06em}
+footer:not(.piede){margin-top:48px; padding-top:18px; border-top:3px solid var(--ink); color:var(--ink-3); font:600 .78rem/1.6 var(--f-data);}
 footer a{color:inherit} footer a:hover{color:var(--arancio)}
 footer .firma{margin-top:14px}
 .solo-lettori{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
@@ -215,7 +215,7 @@ footer .firma{margin-top:14px}
 .banner .dentro{position:relative; max-width:1200px; margin:0 auto; padding:28px 16px 30px}
 .banner h1{margin:0; padding:0; border:0; color:#14110a; font-size:clamp(1.9rem,4.6vw,3.2rem); max-width:16ch}
 .banner h1 em{color:#8f2412}
-.banner p{margin:10px 0 0; color:#14110a; font:600 .8rem/1.3 var(--f-data); letter-spacing:.08em; text-transform:uppercase}
+.banner p{margin:10px 0 0; color:#14110a; font:600 .8rem/1.3 var(--f-data);}
 @media (max-width:640px){ .banner img{opacity:.55} }
 
 /* Righe */
@@ -311,7 +311,7 @@ footer .firma{margin-top:14px}
 .g3.senza .aiuto{max-width:60ch}
 .rendimenti h2{font-family:var(--f-body); font-weight:600; font-size:.92rem; letter-spacing:0}
 .rendimenti #vincitore{font-family:var(--f-body) !important; font-weight:500 !important; font-size:1rem !important}
-.rendimenti h2{font-family:var(--f-display); font-weight:800; font-size:1.02rem; letter-spacing:-.03em; line-height:1.2}
+.rendimenti h2{font-family:var(--f-display); font-weight:800; font-size:1.02rem; letter-spacing:-.02em; line-height:1.2}
 .rendimenti #vincitore{color:var(--teal-ink)}
 /* BANNER A DUE LIVELLI: img/banner_sfondo.svg è il fondo del banner (continuo, anche dietro alla barra e al titolo);
    <img class="soggetto" src="img/banner_soggetto.svg"> è il soggetto. Colore di fondo e del testo: --banner-fondo, --banner-testo (nella pagina).
@@ -329,7 +329,7 @@ footer .firma{margin-top:14px}
   .banner .soggetto.largo{top:0; bottom:0; right:0; width:50vw; height:100%; object-fit:cover; object-position:100% 50%}  /* largo metà schermo, ritagliato sopra e sotto */
 }
 .banner h1{margin:0; padding:0; border:0; color:var(--banner-testo); font-size:clamp(1.9rem,4.6vw,3.2rem); font-weight:800; line-height:1.05; max-width:16ch; text-wrap:balance}
-.banner p{margin:10px 0 0; color:var(--banner-testo); font:600 .8rem/1.3 var(--f-data); letter-spacing:.08em; text-transform:uppercase; max-width:52ch}
+.banner p{margin:10px 0 0; color:var(--banner-testo); font:600 .8rem/1.3 var(--f-data); max-width:52ch}
 @media (max-width:700px){
   .banner{display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:auto auto auto}
   .banner .dentro{display:contents}
@@ -378,7 +378,7 @@ footer .firma{margin-top:14px}
   --g1:var(--bg); --g2:var(--bg); --g3:var(--bg); --sabbia:var(--ink-3); --scelto-bg:var(--ink); --scelto-ink:var(--bg); --giallo:var(--ambra); --su-arancio:#fff;
   --teal:var(--blu); --teal-ink:var(--blu-ink); --teal-soft:var(--blu-soft); --arancio:var(--cat1);
   --libero:var(--cat2); --libero-ink:var(--cat2-ink); --libero-soft:var(--cat2-soft);
-  --f-body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif; --f-display:var(--f-body); --f-data:var(--f-body);
+  --f-body:"Instrument Sans",system-ui,sans-serif; --f-display:var(--f-body); --f-data:var(--f-body);
 }
 body{background:var(--bg); font:16px/1.6 var(--f-body); font-variant-numeric:tabular-nums}
 body::before{display:none}
@@ -391,8 +391,8 @@ input[type=range]{accent-color:var(--blu)}
 .posizione::before{background:var(--blu)}
 /* testata solo testo */
 .pagina{padding-top:calc(var(--barra) + 40px)}
-.testata .occhiello{margin:0; font-size:.75rem; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-3)}
-.testata h1{font-size:clamp(2.4rem,5.4vw,4rem); font-weight:750; line-height:1.05; letter-spacing:-.035em; margin:10px 0 0; padding:0; border:0; text-wrap:balance}
+.testata .occhiello{margin:0; font-size:.75rem; font-weight:600; color:var(--ink-3)}
+.testata h1{font-size:clamp(2.4rem,5.4vw,4rem); font-weight:700; line-height:1.05; letter-spacing:-.02em; margin:10px 0 0; padding:0; border:0; text-wrap:balance}
 .testata h1 em{color:var(--marchio); font-style:normal}
 @media (max-width:700px){ .testata h1{font-size:clamp(2.1rem,9.5vw,2.4rem)} }
 .intro{margin:12px 0 18px; font-size:1.05rem}
@@ -410,7 +410,7 @@ input[type=range]{accent-color:var(--blu)}
 .risultato.giu{--esito:var(--rosso); --esito-soft:var(--rosso-soft)}
 /* niente barra mobile né banner: i risultati compaiono dopo il form */
 .barra-mobile{display:none !important}
-footer{border-top:1px solid var(--line); font:400 .85rem/1.6 var(--f-body); text-transform:none; letter-spacing:0; color:var(--ink-3)}
+footer:not(.piede){border-top:1px solid var(--line); font:400 .85rem/1.6 var(--f-body); text-transform:none; letter-spacing:0; color:var(--ink-3)}
 footer a:hover,.firma:hover{color:var(--marchio)}
 .firma{font:600 .9rem/1 var(--f-body); letter-spacing:0}
 /* pulsanti: niente maiuscoletto; Ripristina neutro (il rosso è solo per le perdite) */
@@ -419,7 +419,7 @@ footer a:hover,.firma:hover{color:var(--marchio)}
 @media (max-width:560px){ .barra .dove{display:none} }  /* telefono: in barra solo i pulsanti */
 
 /* === COLORI DELLA COVER (senape, crema, ruggine, nero) ===
-   verde = guadagni e scelta migliore · rosso = imposte e spese · nero/senape = interfaccia. Titoli in Georgia come il sito. */
+   verde = guadagni e scelta migliore · rosso = imposte e spese · nero/senape = interfaccia. Titoli in Schibsted Grotesk come il sito. */
 :root{
   --bg:#fbfaf7; --surface:#ffffff; --surface-2:#f6f1e4; --ink:#1f1b14; --ink-2:#4a4332; --ink-3:#7a7260; --line:#e8e0cc; --track:#efe8d6;
   --verde:#2f7d3a; --verde-ink:#1f6a2c; --verde-soft:#e3f0dc; --rosso:#c0392b; --rosso-ink:#b0301f; --rosso-soft:#f8e1dc;
@@ -432,10 +432,10 @@ footer a:hover,.firma:hover{color:var(--marchio)}
   --blu:#e8b923; --blu-ink:#f0c94a; --blu-soft:#2a2210; --marchio:#ee7a62;
   --cat1:#e8b923; --cat2:#d9533a; --cat4:#f6efd9;
 }
-:root,:root[data-theme]{--f-display:Georgia,"Times New Roman",serif; --teal:var(--cat1); --arancio:var(--cat2); --sabbia:var(--cat4)}
+:root,:root[data-theme]{--f-display:"Schibsted Grotesk","Instrument Sans",system-ui,sans-serif; --teal:var(--cat1); --arancio:var(--cat2); --sabbia:var(--cat4)}
 h1,h2,legend,.gtitolo,.titolo-sez,.testata h1{font-family:var(--f-display); letter-spacing:-.02em}
 .testata h1{font-weight:800}
-.testata h1 em{font-style:italic}
+.testata h1 em{font-style:normal}
 /* passi numerati: cerchio nero, numero senape (al contrario nel tema scuro) */
 .passo,.sezione > legend .passo,.dati > summary .passo,.ipotesi > summary .passo,#dati .titolo-sez .passo,#dati .titolo-gruppo .passo{background:#e8b923; color:#14110a}
 /* riquadro del rendimento: sfumatura gialla della cover (il verde resta sulla voce migliore) */
