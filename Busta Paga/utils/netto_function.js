@@ -56,6 +56,9 @@ function calcolaMesi({ ral, mensilita, irpef, addizionali, nettoAnnuo }, tratten
 
     const detrazioniAnnue = irpef.lorda - irpef.netta;
     const parteAnno = (i) => (periodo ? periodo.giorniMesi[i] / periodo.giorni : 1 / 12);
+    // trattamento integrativo: come le detrazioni, solo sui mesi ordinari; l'ultimo mese assorbe l'arrotondamento
+    const integrativo = quote.map((q, i) => (i < 12 && q ? arrotonda(irpef.trattamentoIntegrativo * parteAnno(i)) : 0));
+    integrativo[11] = arrotonda(integrativo[11] + irpef.trattamentoIntegrativo - integrativo.reduce((somma, x) => somma + x, 0));
     const irpefNetta = irpefLorda.map((lorda, i) => arrotonda(i < 12 ? Math.max(0, lorda - (quote[i] ? detrazioniAnnue * parteAnno(i) : 0)) : lorda));
     // diverso da zero (oltre i centesimi) solo se le detrazioni superano l'imposta di un mese
     const conguaglio = arrotonda(irpef.netta - irpefNetta.reduce((somma, x) => somma + x, 0));
@@ -78,10 +81,11 @@ function calcolaMesi({ ral, mensilita, irpef, addizionali, nettoAnnuo }, tratten
             regionale: ordinaria && !periodo ? regionale[i] : 0,
             comunale: ordinaria && !periodo ? arrotonda(saldo[i] + accontoMesi[i]) : 0,
             sommaEsente: sommaEsente[i],
+            integrativo: integrativo[i],
         };
     });
     righe.forEach((riga, i) => {
-        riga.netto = arrotonda(riga.lordo - riga.trattenute - irpefNetta[i] - riga.regionale - riga.comunale + riga.sommaEsente);
+        riga.netto = arrotonda(riga.lordo - riga.trattenute - irpefNetta[i] - riga.regionale - riga.comunale + riga.sommaEsente + riga.integrativo);
     });
     const atteso = periodo ? nettoAnnuo + addizionali.regionale + addizionali.comunale : nettoAnnuo;
     righe[11].netto = arrotonda(righe[11].netto + atteso - righe.reduce((somma, riga) => somma + riga.netto, 0));
@@ -105,14 +109,14 @@ export function calcolaNetto(ral, { mensilita = 14, ...opzioni } = {}) {
     const irpef = calcolaIrpef(imponibileAnnuo, periodo ? { ...opzioni, giorni: periodo.giorni } : opzioni);
     const addizionali = calcolaAddizionali(imponibileAnnuo, { ...opzioni, irpefNetta: irpef.netta });
 
-    // L. 207/2024: la somma esente si somma al netto, non è tassata
+    // somma esente (L. 207/2024) e trattamento integrativo si sommano al netto, non sono tassati
     const contributi = fiscale.contributi.totale * pagamenti;
     // previdenza complementare e assistenza sanitaria del lavoratore escono dalla busta (la quota ditta no)
     const previdenza = (opzioni.deduzioni?.previdenzaComplementare ?? 0) * pagamenti;
     const sanita = (opzioni.deduzioni?.assistenzaSanitaria ?? 0) * pagamenti;
     // ogni voce inserita esce dalla busta, anche quella che abbassa l'imponibile IRPEF
     const trattenute = fiscale.altreVoci.reduce((somma, voce) => somma + voce.importo, 0) * pagamenti;
-    const nettoAnnuo = lordoAnno - contributi - previdenza - sanita - trattenute - irpef.netta - addizionali.regionale - addizionali.comunale + irpef.sommaEsente;
+    const nettoAnnuo = lordoAnno - contributi - previdenza - sanita - trattenute - irpef.netta - addizionali.regionale - addizionali.comunale + irpef.sommaEsente + irpef.trattamentoIntegrativo;
 
     const risultato = {
         ral: arrotonda(lordoAnno),
@@ -143,6 +147,10 @@ if (import.meta.main) {
     console.assert(calcolaNetto(30000, { ...base, familiari: { coniuge: true } }).nettoAnnuo > r.nettoAnnuo, "coniuge");
     // cuneo: 18.000 lordi, somma esente 4,8% dell'imponibile
     console.log(calcolaNetto(18000, base).irpef.sommaEsente);
+    // redditi bassi: 1.200 di trattamento integrativo, 100 al mese sui 12 mesi ordinari
+    const b = calcolaNetto(12000, base);
+    console.assert(b.irpef.trattamentoIntegrativo === 1200 && b.mesi.righe[0].integrativo === 100 && b.mesi.righe[13].integrativo === 0, "trattamento integrativo");
+    console.assert(Math.abs(b.mesi.righe.reduce((t, x) => t + x.netto, 0) - b.nettoAnnuo) < 0.01, "somma mesi con trattamento integrativo");
     // mese per mese: la somma dei netti è il netto annuo, 13ª e 14ª senza detrazioni né addizionali
     const somma = (nome) => r.mesi.righe.reduce((t, riga) => t + riga[nome], 0);
     console.assert(Math.abs(somma("netto") - r.nettoAnnuo) < 0.01, "somma mesi = netto annuo");

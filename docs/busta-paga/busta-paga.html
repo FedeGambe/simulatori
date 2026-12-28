@@ -178,6 +178,20 @@ input[aria-invalid=true]{border-color:var(--rosso); background:var(--rosso-soft)
 .riga.estremo .val{font-weight:600; color:var(--ink)}
 .legenda{display:flex; flex-wrap:wrap; gap:14px; font-size:.8rem; color:var(--ink-2); margin:14px 0 0}
 .legenda i{display:inline-block; width:12px; height:12px; border-radius:3px; vertical-align:-1px; margin-right:6px}
+.affianco{display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr)); gap:0 32px; align-items:start}
+.affianco > div{min-width:0}
+.grafico svg{display:block; width:100%; height:auto; touch-action:pan-y}
+.grafico text{font:500 11px var(--f-data); fill:var(--ink-3)}
+.comandi-grafico{display:flex; flex-wrap:wrap; gap:8px 12px; align-items:center; justify-content:space-between; margin:10px 0}
+.zoom{display:flex; gap:6px}
+.zoom button{min-width:40px; min-height:40px; padding:0 12px; border:1px solid var(--line); border-radius:8px; background:var(--surface-2); color:var(--ink); font:600 .84rem var(--f-data)}
+.zoom button:hover:not(:disabled){border-color:var(--ink-3)}
+.zoom button:disabled{opacity:.45}
+#grafico-netto svg{user-select:none; -webkit-user-select:none}
+.grafico .g-t{font-size:14px; font-weight:700; fill:var(--ink); paint-order:stroke; stroke:var(--surface); stroke-width:4px; stroke-linejoin:round}
+.grafico .asse{stroke:var(--line); stroke-width:1}
+.grafico-info{min-height:3.2em; margin:10px 0 0; font:500 .84rem/1.5 var(--f-data); color:var(--ink-2)}
+.grafico-info b{color:var(--ink)}
 .schede{display:flex; gap:10px; margin-top:22px}
 .scheda-tab{flex:0 1 auto; min-width:0; padding:9px 14px; border:1px solid var(--ink-3); border-radius:999px; background:transparent; color:var(--ink); font:600 .78rem var(--f-data); transition:background .15s, color .15s}
 .scheda-tab:hover{background:var(--surface-2)}
@@ -514,14 +528,11 @@ h1,h2,legend,.gtitolo,.titolo-sez,.testata h1{font-family:var(--f-display); lett
       <div class="gruppo"><details class="famiglia" id="famiglia"><summary class="gtitolo"><span class="passo">4</span>Famiglia a carico</summary><div class="campi">
         <button type="button" class="interruttore" id="coniuge" aria-pressed="false">Coniuge a carico</button>
         <div class="coppia">
-          <div class="campo"><label class="etichetta" for="f21">Figli a carico (21+)</label>
+          <div class="campo"><label class="etichetta" for="f21">Figli a carico da 21 anni</label>
             <div class="contatore" data-contatore><button type="button" data-passo="-1" aria-label="Meno figli a carico">−</button><input type="number" id="f21" name="f21" inputmode="numeric" step="1" value="0" aria-describedby="f21-e"><button type="button" data-passo="1" aria-label="Più figli a carico">+</button></div>
             <p class="errore-campo" id="f21-e" role="alert" hidden></p></div>
-          <div class="campo"><label class="etichetta" for="fd">Di cui disabili</label>
-            <div class="contatore" data-contatore><button type="button" data-passo="-1" aria-label="Meno figli disabili">−</button><input type="number" id="fd" name="fd" inputmode="numeric" step="1" value="0" aria-describedby="fd-e"><button type="button" data-passo="1" aria-label="Più figli disabili">+</button></div>
-            <p class="errore-campo" id="fd-e" role="alert" hidden></p></div>
-          <div class="campo"><label class="etichetta" for="alt">Altri familiari</label>
-            <div class="contatore" data-contatore><button type="button" data-passo="-1" aria-label="Meno altri familiari">−</button><input type="number" id="alt" name="alt" inputmode="numeric" step="1" value="0" aria-describedby="alt-e"><button type="button" data-passo="1" aria-label="Più altri familiari">+</button></div>
+          <div class="campo"><label class="etichetta" for="alt">Genitori o nonni conviventi</label>
+            <div class="contatore" data-contatore><button type="button" data-passo="-1" aria-label="Meno genitori o nonni">−</button><input type="number" id="alt" name="alt" inputmode="numeric" step="1" value="0" aria-describedby="alt-e"><button type="button" data-passo="1" aria-label="Più genitori o nonni">+</button></div>
             <p class="errore-campo" id="alt-e" role="alert" hidden></p></div>
         </div>
         <fieldset class="campo"><legend>Ripartizione tra genitori</legend>
@@ -529,7 +540,7 @@ h1,h2,legend,.gtitolo,.titolo-sez,.testata h1{font-family:var(--f-display); lett
             <label class="segmento"><input type="radio" name="quota" value="1" checked><span>100% a me</span></label>
             <label class="segmento"><input type="radio" name="quota" value="0.5"><span>50%</span></label>
           </div></fieldset>
-        <p class="aiuto">Per i figli sotto i 21 anni non c'è detrazione: li copre l'assegno unico, pagato da INPS e non incluso qui.</p>
+        <p class="aiuto">Figli: contano da 21 a 29 anni, oltre solo se disabili. Sotto i 21 li copre l'assegno unico, pagato da INPS e non incluso qui. Altri parenti: solo genitori e nonni che vivono con te.</p>
       </div></details></div>
 
     </div>
@@ -572,7 +583,24 @@ h1,h2,legend,.gtitolo,.titolo-sez,.testata h1{font-family:var(--f-display); lett
     <p class="kpi-sub" id="imp-sub"></p>
     <div class="campo"><label class="etichetta" for="extra">Versamento extra al fondo pensione, all'anno</label>
       <div class="con-unita corto"><input type="text" id="extra" inputmode="decimal" autocomplete="off" value="1000"><span class="unita">€</span></div></div>
+    <div class="affianco"><div>
+    <h3 id="titolo-grafico">Quanto recuperi dal fisco</h3>
+    <div class="comandi-grafico">
+      <div class="segmenti" role="radiogroup" aria-label="Cosa mostra il grafico">
+        <label class="segmento"><input type="radio" name="vista" value="recupero" checked><span>Recupero fiscale</span></label>
+        <label class="segmento"><input type="radio" name="vista" value="costo"><span>Costo reale netto</span></label>
+      </div>
+      <div class="zoom" role="group" aria-label="Zoom del grafico">
+        <button type="button" id="zoom-meno" aria-label="Riduci lo zoom">−</button><button type="button" id="zoom-piu" aria-label="Ingrandisci intorno al tuo versamento">+</button><button type="button" id="zoom-tutto">Tutto</button>
+      </div>
+    </div>
+    <div class="grafico" id="grafico-netto"></div>
+    <p class="legenda" id="legenda-netto"></p>
+    <p class="grafico-info" id="netto-info"></p>
+    </div><div>
+    <h3>I calcoli</h3>
     <div id="confronto-imp" aria-live="polite"></div>
+    </div></div>
     <p class="nota">Ipotesi: versamento trattenuto in busta. Se versi per conto tuo e deduci nel 730 le detrazioni non cambiano e il risparmio può essere diverso. Il fondo ha poi la sua tassazione all'uscita: vedi il <a href="../fondo-pensione/fondo-pensione.html">simulatore fondo pensione</a>.</p>
     </div>
   </section>
@@ -620,14 +648,19 @@ h1,h2,legend,.gtitolo,.titolo-sez,.testata h1{font-family:var(--f-display); lett
         <tr><td>20.000 – 32.000 €</td><td>1.000 €</td></tr>
         <tr><td>32.000 – 40.000 €</td><td>1.000 × (40.000 − R) / 8.000</td></tr>
       </tbody></table></div>
-      <p><b>Familiari a carico:</b> coniuge, figli da 21 anni, altri familiari; importo decrescente col reddito. Sotto i 21 anni c'è l'assegno unico, fuori busta.</p>
+      <p><b>Familiari a carico:</b> coniuge, figli da 21 a 29 anni (oltre se disabili), genitori e nonni conviventi; importo decrescente col reddito. Sotto i 21 anni c'è l'assegno unico, fuori busta.</p>
 
-    <h3><span class="passo">5</span>Somma esente (redditi fino a 20.000 €)</h3>
-      <p>Si aggiunge al netto, senza tasse.</p>
+    <h3><span class="passo">5</span>Somme esenti (si aggiungono al netto)</h3>
+      <p><b>Cuneo fiscale</b> (L. 207/2024), redditi fino a 20.000 €:</p>
       <div class="scorri"><table class="tabella"><thead><tr><th scope="col">Reddito</th><th scope="col">% del reddito</th></tr></thead><tbody>
         <tr><td>fino a 8.500 €</td><td>7,1%</td></tr>
         <tr><td>8.500 – 15.000 €</td><td>5,3%</td></tr>
         <tr><td>15.000 – 20.000 €</td><td>4,8%</td></tr>
+      </tbody></table></div>
+      <p><b>Trattamento integrativo</b> (ex bonus Renzi), in base ai giorni lavorati:</p>
+      <div class="scorri"><table class="tabella"><thead><tr><th scope="col">Reddito</th><th scope="col">Importo annuo</th></tr></thead><tbody>
+        <tr><td>fino a 15.000 €</td><td>1.200 € se l'IRPEF lorda supera la detrazione lavoro meno 75 €</td></tr>
+        <tr><td>15.000 – 28.000 €</td><td>detrazioni lavoro e familiari − IRPEF lorda, se positivo, massimo 1.200 €</td></tr>
       </tbody></table></div>
 
     <h3><span class="passo">6</span>Addizionali</h3>
@@ -664,8 +697,8 @@ h1,h2,legend,.gtitolo,.titolo-sez,.testata h1{font-family:var(--f-display); lett
 </div>
 
 <script src="comuni.js?v=6"></script>
-<script src="script.js?v=6"></script>
-<script src="dashboard.js?v=6"></script>
+<script src="script.js?v=7"></script>
+<script src="dashboard.js?v=7"></script>
 <script>
 (function () {
   var barra = document.getElementById("barra");

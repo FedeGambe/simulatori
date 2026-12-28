@@ -15,10 +15,9 @@
     pd: [0, 0, 5000, "Previdenza complementare ditta"],
     ps: [0, 0, 5000, "Assistenza sanitaria"],
     f21: [0, 0, 10, "Figli a carico"],
-    fd: [0, 0, 10, "Figli disabili"],
-    alt: [0, 0, 10, "Altri familiari"]
+    alt: [0, 0, 10, "Genitori o nonni conviventi"]
   };
-  var FAMIGLIA = ["coniuge", "f21", "fd", "alt", "quota"];   // se nel link, apro la sezione
+  var FAMIGLIA = ["coniuge", "f21", "alt", "quota"];   // se nel link, apro la sezione
   var UNITA = ["pl", "pd"];   // previdenza complementare: % della retribuzione o € al mese
   var MENS_PREDEFINITO = "2000";
   var INTERRUTTORI = ["td", "app", "ass", "mass", "coniuge"];   // id dei pulsanti on/off
@@ -105,12 +104,6 @@
       err.textContent = bad ? c[3] + ": inserisci un valore tra " + num.format(c[1]) + " e " + num.format(max) + "." : "";
       if (bad) ok = false; else v[id] = n;
     });
-    if (ok && v.fd > v.f21) {
-      $("fd").setAttribute("aria-invalid", true);
-      $("fd-e").hidden = false;
-      $("fd-e").textContent = "I figli disabili sono compresi nei figli a carico.";
-      ok = false;
-    }
     v.mensilita = Number(valoreRadio("mensilita"));
     var m = sommaMensile($("mens").value), aiutoM = "Più cifre separate da «;» (es. 1500;200) si sommano.";
     if (mensile) {
@@ -194,6 +187,10 @@
     meno("Addizionale comunale", r.addizionali.comunale);
     if (r.irpef.sommaEsente >= 0.005) {
       html += riga("Cuneo L. 207/24", corrente, corrente + r.irpef.sommaEsente, scala, "su", "+" + eur.format(r.irpef.sommaEsente));
+      corrente += r.irpef.sommaEsente;
+    }
+    if (r.irpef.trattamentoIntegrativo >= 0.005) {
+      html += riga("Trattamento integrativo", corrente, corrente + r.irpef.trattamentoIntegrativo, scala, "su", "+" + eur.format(r.irpef.trattamentoIntegrativo));
     }
     return html + riga("Netto", 0, r.nettoAnnuo, scala, "tot", eur.format(r.nettoAnnuo), true);
   }
@@ -238,6 +235,7 @@
       rg("Addizionale regionale", r.addizionali.regionale, "−", false, solo12(r.addizionali.regionale)) +
       rg("Addizionale comunale", r.addizionali.comunale, "−", false, solo12(r.addizionali.comunale)) +
       rg("Somma esente L. 207/24", r.irpef.sommaEsente, "+") +
+      rg("Trattamento integrativo", r.irpef.trattamentoIntegrativo, "+", false, solo12(r.irpef.trattamentoIntegrativo)) +
       sez("Netto") +
       rg("Netto", r.nettoAnnuo, "", true, {o: media(ord, function (x) { return x.netto; }), e: media(ext, function (x) { return x.netto; })}) +
       "</tbody></table></div>";
@@ -246,10 +244,10 @@
   // una riga per pagamento: 12 mesi + 13ª e 14ª
   function mesi(r) {
     var righe = r.mesi.righe, tot = {};
-    ["lordo", "trattenute", "irpefLorda", "detrazioni", "regionale", "comunale", "sommaEsente", "netto"].forEach(function (k) {
+    ["lordo", "trattenute", "irpefLorda", "detrazioni", "regionale", "comunale", "sommaEsente", "integrativo", "netto"].forEach(function (k) {
       tot[k] = righe.reduce(function (t, x) { return t + x[k]; }, 0);
     });
-    // colonne: chiave, intestazione, nome completo, segno (− toglie dal netto, + aggiunge); il cuneo compare solo se c'è
+    // colonne: chiave, intestazione, nome completo, segno (− toglie dal netto, + aggiunge); cuneo e trattamento integrativo compaiono solo se ci sono
     var colonne = [
       ["lordo", "Lordo", "Retribuzione lorda", ""],
       ["trattenute", "Trattenute", "Contributi INPS, fondo, previdenza, sanità e altre voci", "−"],
@@ -257,8 +255,9 @@
       ["detrazioni", "Detrazioni", "Detrazioni lavoro dipendente, L. 207/24 e familiari", "+"],
       ["regionale", "Add. reg.", "Addizionale regionale", "−"],
       ["comunale", "Add. com.", "Addizionale comunale", "−"],
-      ["sommaEsente", "Cuneo", "Somma esente L. 207/24", "+"]
-    ].filter(function (c) { return c[0] !== "sommaEsente" || tot.sommaEsente >= 0.005; });
+      ["sommaEsente", "Cuneo", "Somma esente L. 207/24", "+"],
+      ["integrativo", "Tratt. int.", "Trattamento integrativo (ex bonus Renzi)", "+"]
+    ].filter(function (c) { return (c[0] !== "sommaEsente" && c[0] !== "integrativo") || tot[c[0]] >= 0.005; });
     function riga(nome, x, classe) {
       return "<tr" + (classe ? ' class="' + classe + '"' : "") + "><td>" + nome + "</td>" +
         colonne.map(function (c) { return "<td>" + (x[c[0]] >= 0.005 ? c[3] + eur.format(x[c[0]]) : "–") + "</td>"; }).join("") +
@@ -284,6 +283,7 @@
       ["IRPEF e addizionali", eur.format(imposte), "IRPEF " + eur.format(r.irpef.netta) + " · addizionali " + eur.format(r.addizionali.regionale + r.addizionali.comunale), false]
     ];
     if (cuneo >= 0.005) voci.push( ["Cuneo fiscale L. 207/24", eur.format(cuneo), r.irpef.sommaEsente > 0 ? "Somma esente in busta, non tassata" : "Ulteriore detrazione sull'IRPEF", false]);
+    if (r.irpef.trattamentoIntegrativo >= 0.005) voci.push(["Trattamento integrativo", eur.format(r.irpef.trattamentoIntegrativo), "Ex bonus Renzi, non tassato", false]);
     return voci.map(function (x) {
       return '<li class="' + (x[3] ? "best" : "") + '"><span>' + x[0] + "</span><b>" + x[1] + "</b><small>" + x[2] + "</small></li>";
     }).join("");
@@ -294,28 +294,147 @@
   function focus() {
     if (!ultimo) return;
     var r = ultimo.r, opz = ultimo.opz, x = Math.max(0, Busta.leggiNumero($("extra").value) || 0), d = opz.deduzioni;
-    var n = Busta.calcolaNetto(ultimo.ral, Object.assign({}, opz, {deduzioni: Object.assign({}, d, {previdenzaComplementare: d.previdenzaComplementare + x / r.pagamenti})}));
+    function con(y) { return Busta.calcolaNetto(ultimo.ral, Object.assign({}, opz, {deduzioni: Object.assign({}, d, {previdenzaComplementare: d.previdenzaComplementare + y / r.pagamenti})})); }
+    var n = con(x);
     $("imp").textContent = eur.format(r.imponibileFiscale);
     var i = r.imponibileFiscale;
     $("imp-sub").textContent = "imponibile IRPEF annuo · aliquota sull'ultimo euro: " + (i > 50000 ? "43%" : i > 28000 ? "33%" : "23%");
     function add(y) { return y.addizionali.regionale + y.addizionali.comunale; }
+    // recupero su tutta la tua quota, anche quella già versata oggi: confronto con il netto senza versamenti
+    var senza = con(-d.previdenzaComplementare * r.pagamenti).nettoAnnuo;
+    function recuperato(y) { return y.versamenti.previdenza - (senza - y.nettoAnnuo); }
     var righe = [
       ["Imponibile IRPEF", r.imponibileFiscale, n.imponibileFiscale],
       ["IRPEF netta", r.irpef.netta, n.irpef.netta],
       ["Addizionali", add(r), add(n)],
       ["Somma esente L. 207/24", r.irpef.sommaEsente, n.irpef.sommaEsente],
+      ["Trattamento integrativo", r.irpef.trattamentoIntegrativo, n.irpef.trattamentoIntegrativo],
       ["Versato al fondo (tua quota)", r.versamenti.previdenza, n.versamenti.previdenza],
-      ["Netto annuo in busta", r.nettoAnnuo, n.nettoAnnuo]
+      ["Netto annuo in busta", r.nettoAnnuo, n.nettoAnnuo],
+      ["Recuperi dal fisco", recuperato(r), recuperato(n)]
     ];
     function diff(y) { return Math.abs(y) < 0.005 ? "–" : (y > 0 ? "+" : "−") + eur.format(Math.abs(y)); }
     var costo = r.nettoAnnuo - n.nettoAnnuo;
     // quanto resta deducibile nell'anno, tolti quota ditta e versamenti già inseriti
     var spazio = Math.max(0, Busta.calcolaDeduzioni({previdenzaComplementare: 1e9, previdenzaComplementareDitta: d.previdenzaComplementareDitta, mensilita: opz.mensilita}) - d.previdenzaComplementare) * r.pagamenti;
+    graficoRecupero(function (y) { return con(y).nettoAnnuo; }, x, spazio, r.nettoAnnuo);
     $("confronto-imp").innerHTML = (x > spazio + 0.5 ? '<p class="avviso">Deducibili ancora ' + eur.format(spazio) + ": la parte oltre non abbassa l'imponibile.</p>" : "") +
       '<div class="scorri"><table class="tabella"><thead><tr><th>Annuo</th><th>Oggi</th><th>Con extra</th><th>Differenza</th></tr></thead><tbody>' +
-      righe.map(function (y) { return "<tr><td>" + y[0] + "</td><td>" + eur.format(y[1]) + "</td><td>" + eur.format(y[2]) + "</td><td>" + diff(y[2] - y[1]) + "</td></tr>"; }).join("") +
+      righe.map(function (y, i) { return "<tr" + (i === righe.length - 1 ? ' class="tot"' : "") + "><td>" + y[0] + "</td><td>" + eur.format(y[1]) + "</td><td>" + eur.format(y[2]) + "</td><td>" + diff(y[2] - y[1]) + "</td></tr>"; }).join("") +
       "</tbody></table></div>" +
-      (x > 0 ? '<p class="formula">Metti ' + eur.format(x) + " nel fondo, il netto scende di " + eur.format(costo) + ": " + eur.format(x - costo) + " li recuperi dal fisco (" + pct.format((x - costo) / x * 100) + "%).</p>" : "");
+      (x > 0 ? '<p class="formula">Metti ' + eur.format(x) + " nel fondo, il netto scende di " + eur.format(costo) + ": " + (x < costo ? "perdi bonus fiscali per " + eur.format(costo - x) + "." : eur.format(x - costo) + " li recuperi dal fisco (" + pct.format((x - costo) / x * 100) + "%).") + "</p>" : "");
+  }
+
+  // per ogni versamento extra v, due viste: tasse recuperate (v meno quanto cala il netto; negativo se si perdono bonus)
+  // oppure costo reale (quanto cala il netto). Tratteggiato: il versamento
+  var zoom = null;       // [da, a] in euro versati; null = tutto
+  var campo = [0, 0];    // tratto disegnato e fine massima, per i pulsanti dello zoom
+  function graficoRecupero(netto, x, spazio, n0) {
+    var el = $("grafico-netto"), W = el.clientWidth;
+    if (!W) return;   // scheda chiusa: si disegna quando si apre
+    var costo = valoreRadio("vista") === "costo", colore = costo ? "var(--rosso)" : "var(--teal)";
+    var H = Math.round(Math.max(270, W * 0.5 + 20)), L = 58, R = costo ? 16 : 58, T = 42, B = 46;
+    function passo(y) { var p = Math.pow(10, Math.floor(Math.log10(y / 4))), q = y / 4 / p; return (q <= 1 ? 1 : q <= 2 ? 2 : q <= 5 ? 5 : 10) * p; }
+    function valore(v) { return costo ? n0 - netto(v) : v - n0 + netto(v); }
+    function campiona(da, a) { var l = []; for (var i = 0; i <= 120; i++) { var v = da + (a - da) * i / 120; l.push([v, valore(v)]); } return l; }
+    // fino a poco oltre il limite deducibile, senza azzerare il netto
+    var fine = Math.max(x, Math.min(Math.max(1000, spazio * 1.15), n0 * 0.9), 100);
+    if (zoom && zoom[0] >= fine - 50) zoom = null;
+    var da = zoom ? zoom[0] : 0, a = zoom ? Math.min(zoom[1], fine) : fine;
+    campo = [da, a, fine];
+    $("zoom-meno").disabled = $("zoom-tutto").disabled = !zoom;
+    $("zoom-piu").disabled = a - da <= 100;
+
+    // scala a destra = k volte la sinistra: il rapporto più grande che lascia il versamento sopra il recupero
+    // (k si sceglie sul grafico intero: con lo zoom le due scale restano le stesse)
+    var k = 1;
+    if (!costo) {
+      var limite = campiona(0, fine).reduce(function (m, p) { return p[1] > 0.01 ? Math.min(m, p[0] / p[1]) : m; }, 20) * 0.92;
+      [1.5, 2, 2.5, 3, 4, 5, 10].forEach(function (n) { if (n <= limite) k = n; });
+    }
+    var punti = campiona(da, a), valori = punti.map(function (p) { return p[1]; }).concat(da / k, a / k);
+    var min = Math.min.apply(null, valori), max = Math.max.apply(null, valori), s = passo(max - min);
+    var basso = Math.floor(min / s + 1e-6) * s, alto = Math.ceil(max / s - 1e-6) * s;
+    function X(v) { return L + (v - da) / (a - da) * (W - L - R); }
+    function Y(v) { return T + (alto - v) / (alto - basso) * (H - T - B); }
+    function cifra(y) { return num.format(Math.round(y * 100) / 100 + 0); }
+    var linea = punti.map(function (p) { return X(p[0]).toFixed(1) + "," + Y(p[1]).toFixed(1); }).join(" ");
+    var html = '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + (costo ? "Costo reale" : "Tasse recuperate") + ' al variare del versamento extra al fondo pensione">';
+    for (var i = 0, righe = Math.round((alto - basso) / s); i <= righe; i++) {
+      var y = basso + i * s;
+      html += '<line class="asse" x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(y) + '" y2="' + Y(y) + '"' + (Math.abs(y) < s / 100 ? ' style="stroke:var(--ink-3)"' : "") + '/><text x="' + (L - 8) + '" y="' + (Y(y) + 4) + '" text-anchor="end">' + cifra(y) + " €</text>" +
+        (!costo && y > -s / 100 ? '<text x="' + (W - R + 8) + '" y="' + (Y(y) + 4) + '">' + cifra(y * k) + " €</text>" : "");
+    }
+    var sx = passo(a - da);
+    for (var j = Math.ceil(da / sx - 1e-6); j * sx <= a; j++) html += '<text x="' + X(j * sx) + '" y="' + (H - B + 18) + '" text-anchor="middle">' + cifra(j * sx) + "</text>";
+    var base = Y(Math.max(basso, Math.min(0, alto)));
+    html += '<polygon points="' + X(da) + "," + base + " " + linea + " " + X(a) + "," + base + '" fill="' + colore + '" opacity=".14"/>' +
+      (costo ? "" : '<text x="' + (L - 8) + '" y="' + (T - 12) + '" text-anchor="end" style="fill:var(--ink)">recuperi</text><text x="' + (W - R + 8) + '" y="' + (T - 12) + '" style="fill:var(--ink)">versi</text>') +
+      '<line class="g-v" x1="' + X(da) + '" y1="' + Y(da / k) + '" x2="' + X(a) + '" y2="' + Y(a / k) + '" stroke="var(--ink-3)" stroke-width="2" stroke-dasharray="6 4"/>' +
+      '<polyline points="' + linea + '" fill="none" stroke="' + colore + '" stroke-width="2" stroke-linejoin="round"/>';
+    if (spazio > da && spazio < a) {
+      var aSinistra = X(spazio) > W / 2;
+      html += '<line x1="' + X(spazio) + '" x2="' + X(spazio) + '" y1="' + T + '" y2="' + (H - B) + '" stroke="var(--ink-3)" stroke-dasharray="2 4"/>' +
+        '<text x="' + (X(spazio) + (aSinistra ? -6 : 6)) + '" y="' + (T - 7) + '" text-anchor="' + (aSinistra ? "end" : "start") + '">limite deducibile ' + num.format(Math.round(spazio)) + " €</text>";
+    }
+    el.innerHTML = html + '<rect class="g-z" y="' + T + '" height="' + (H - T - B) + '" width="0" fill="var(--ink)" opacity=".12"/>' +
+      '<line class="g-l" y1="' + (T - 22) + '" y2="' + (H - B) + '" stroke="var(--ink)"/><circle class="g-p" r="5" fill="' + colore + '" stroke="var(--surface)" stroke-width="2"/><text class="g-t" y="14"></text>' +
+      '<text x="' + (W - R) + '" y="' + (H - 6) + '" text-anchor="end">versamento extra all\'anno, €</text></svg>';
+    $("titolo-grafico").textContent = costo ? "Quanto ti costa davvero" : "Quanto recuperi dal fisco";
+    $("legenda-netto").innerHTML = '<span><i style="background:' + colore + '"></i>' + (costo ? "Costo reale: quanto cala il netto" : "Recuperi dal fisco (scala a sinistra)") +
+      '</span><span><i style="background:var(--ink-3); height:3px; vertical-align:3px"></i>Versi al fondo' + (costo ? "" : " (scala a destra)") + "</span>";
+
+    var svg = el.firstChild, l = svg.querySelector(".g-l"), c = svg.querySelector(".g-p"), t = svg.querySelector(".g-t"), z = svg.querySelector(".g-z"), inizio = null;
+    function punta(v) {
+      var n = netto(v), rec = v - n0 + n, val = costo ? n0 - n : rec;
+      [l, c, t].forEach(function (e) { e.style.display = v < da || v > a ? "none" : ""; });   // fuori dal tratto ingrandito
+      l.setAttribute("x1", X(v)); l.setAttribute("x2", X(v));
+      c.setAttribute("cx", X(v)); c.setAttribute("cy", Y(val));
+      t.setAttribute("text-anchor", "middle");
+      t.setAttribute("x", Math.max(72, Math.min(W - 72, X(v))));
+      t.textContent = v > 0 ? (costo ? "Ti costa " + eur.format(val) : (rec < 0 ? "Perdi " : "Recuperi ") + eur.format(Math.abs(rec))) : "";
+      var testoRec = rec < 0 ? "perdi bonus fiscali per " + eur.format(-rec) : "recuperi " + eur.format(rec) + " (" + pct.format(rec / v * 100) + "%)";
+      var testoCosto = "ti costa davvero " + eur.format(n0 - n);
+      $("netto-info").innerHTML = v > 0 ?
+        "<b>Versando " + eur.format(v) + " " + (costo ? testoCosto : testoRec) + "</b> · " + (costo ? testoRec : testoCosto) + " · netto " + eur.format(n) + " all'anno" :
+        "Scrivi un versamento o scorri sul grafico per vedere quanto recuperi.";
+    }
+    function euro(e) {
+      var q = svg.getBoundingClientRect(), v = da + ((e.clientX - q.left) / q.width * W - L) / (W - L - R) * (a - da), r = a - da > 1000 ? 10 : 1;
+      return Math.max(da, Math.min(a, Math.round(v / r) * r));
+    }
+    function muovi(e) {
+      var v = euro(e);
+      punta(v);
+      if (inizio !== null) { z.setAttribute("x", X(Math.min(v, inizio))); z.setAttribute("width", Math.abs(X(v) - X(inizio))); }
+    }
+    // trascinando con il mouse si ingrandisce il tratto scelto (con il dito si scorre solo la lettura)
+    svg.addEventListener("pointerdown", function (e) {
+      if (e.pointerType === "mouse" && e.button === 0) { inizio = euro(e); svg.setPointerCapture(e.pointerId); }
+      muovi(e);
+    });
+    svg.addEventListener("pointermove", muovi);
+    svg.addEventListener("pointerup", function (e) {
+      if (inizio === null) return;
+      var v = euro(e), da2 = Math.min(v, inizio), a2 = Math.max(v, inizio), largo = X(a2) - X(da2) > 8;
+      inizio = null;
+      z.setAttribute("width", 0);
+      if (largo) ingrandisci(da2, a2);
+    });
+    svg.addEventListener("pointercancel", function () { inizio = null; z.setAttribute("width", 0); });
+    svg.addEventListener("pointerleave", function () { punta(x); });
+    punta(x);
+  }
+
+  // tratto di almeno 50 €, dentro il grafico; se lo copre tutto lo zoom si toglie
+  function ingrandisci(da, a) {
+    var fine = campo[2], largo = Math.max(50, a - da), inizio = Math.max(0, Math.min(fine - largo, (da + a - largo) / 2));
+    zoom = largo >= fine ? null : [inizio, inizio + largo];
+    focus();
+  }
+  function scalaZoom(f) {
+    var x = Busta.leggiNumero($("extra").value) || 0, meta = x >= campo[0] && x <= campo[1] ? x : (campo[0] + campo[1]) / 2, largo = (campo[1] - campo[0]) * f / 2;
+    ingrandisci(meta - largo, meta + largo);
   }
 
   // 3. ricalcolo tutto e ridisegno
@@ -339,7 +458,7 @@
         assunzione: v.assunzione,
         altreVoci: v.voci,
         deduzioni: {previdenzaComplementare: v.eur.pl, previdenzaComplementareDitta: v.eur.pd, assistenzaSanitaria: v.eur.ps},
-        familiari: {coniuge: stato.coniuge, figli21: v.f21 - v.fd, figliDisabili21: v.fd, altri: v.alt, quota: v.quota}
+        familiari: {coniuge: stato.coniuge, figli21: v.f21, altri: v.alt, quota: v.quota}
       });
     } catch (e) {
       box.classList.add("inattivo");
@@ -400,6 +519,7 @@
     aggiorna();
     $("esito").hidden = false;
     $("dati").open = false;
+    focus();   // il grafico ha bisogno della larghezza: prima era nascosto
     if (!fermo) $("dati").scrollIntoView({behavior: "smooth"});
   }
 
@@ -424,7 +544,16 @@
   }
 
   // 4. eventi
-  $("extra").addEventListener("input", focus);
+  $("extra").addEventListener("input", function () {
+    var x = Busta.leggiNumero($("extra").value) || 0;
+    if (zoom && (x < zoom[0] || x > zoom[1])) zoom = null;   // il nuovo versamento è fuori dal tratto ingrandito
+    focus();
+  });
+  [].forEach.call(document.querySelectorAll('input[name="vista"]'), function (el) { el.addEventListener("change", focus); });
+  $("zoom-piu").addEventListener("click", function () { scalaZoom(0.5); });
+  $("zoom-meno").addEventListener("click", function () { scalaZoom(2); });
+  $("zoom-tutto").addEventListener("click", function () { zoom = null; focus(); });
+  addEventListener("resize", focus);
   $("profilo").addEventListener("input", function (e) { if (e.target.id === "comune") suggerisci(); aggiorna(); });
   $("profilo").addEventListener("submit", function (e) { e.preventDefault(); invia(); });
   INTERRUTTORI.forEach(function (id) {
@@ -451,6 +580,7 @@
         x.setAttribute("aria-selected", su);
         $(x.getAttribute("aria-controls")).hidden = !su;
       });
+      focus();
     });
   });
   [].forEach.call(document.querySelectorAll(".ripristina"), function (b) { b.addEventListener("click", ripristina); });

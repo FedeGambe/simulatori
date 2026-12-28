@@ -44,12 +44,13 @@ export function calcolaDetrazioni(reddito, { giorni = 365, tempoDeterminato = fa
 
     let importo = importoFascia(reddito, fascia);
 
+    importo = importo * giorni / 365;
+
+    // la maggiorazione spetta intera, senza rapportarla ai giorni (circ. 4/E 2022)
     const maggiorazione = detrazioni.maggiorazione;
     if (reddito > maggiorazione.da && reddito <= maggiorazione.a) {
         importo += maggiorazione.importo;
     }
-
-    importo = importo * giorni / 365;
 
     if (fascia === detrazioni.fasce[0]) {
         const minimo = tempoDeterminato ? detrazioni.minimo.determinato : detrazioni.minimo.indeterminato;
@@ -76,9 +77,22 @@ export function calcolaUlterioreDetrazione(reddito, cuneo = irpef.cuneoFiscale) 
     return fascia ? importoFascia(reddito, fascia) : 0;
 }
 
-// art. 12 TUIR. familiari: { coniuge, figli21, figliDisabili21, altri, quota }
+// ex bonus Renzi: somma non tassata, si aggiunge al netto
+// - fino a 15.000: intero se l'IRPEF lorda supera la detrazione lavoro diminuita di 75
+// - fino a 28.000: quanto le detrazioni (lavoro e familiari, non quella della L. 207/24) superano l'IRPEF lorda
+export function calcolaTrattamentoIntegrativo(reddito, { lorda, detrazioni, detrazioniFamiliari = 0, giorni = 365 }, config = irpef.trattamentoIntegrativo) {
+    const quotaAnno = giorni / 365;
+    const intero = config.importo * quotaAnno;
+    if (reddito <= config.redditoPieno) {
+        return lorda > detrazioni - config.riduzioneDetrazione * quotaAnno ? intero : 0;
+    }
+    return reddito <= config.redditoMax ? Math.min(intero, Math.max(0, detrazioni + detrazioniFamiliari - lorda)) : 0;
+}
+
+// art. 12 TUIR. familiari: { coniuge, figli21, altri, quota }
+// figli21: 21-29 anni, oltre se disabili; altri: solo ascendenti conviventi
 // quota: parte spettante a chi calcola (1 = tutta, 0.5 = ripartita al 50% tra i genitori)
-export function calcolaDetrazioniFamiliari(reddito, { coniuge = false, figli21 = 0, figliDisabili21 = 0, altri = 0, quota = 1 } = {}, config = irpef.detrazioniFamiliari) {
+export function calcolaDetrazioniFamiliari(reddito, { coniuge = false, figli21 = 0, altri = 0, quota = 1 } = {}, config = irpef.detrazioniFamiliari) {
     let totale = 0;
 
     if (coniuge) {
@@ -93,12 +107,11 @@ export function calcolaDetrazioniFamiliari(reddito, { coniuge = false, figli21 =
         }
     }
 
-    const figli = figli21 + figliDisabili21;
-    if (figli > 0) {
+    if (figli21 > 0) {
         const f = config.figlio21;
-        const massimo = f.redditoMax + f.incrementoPerFiglio * (figli - 1);
+        const massimo = f.redditoMax + f.incrementoPerFiglio * (figli21 - 1);
         const fattore = Math.max(0, (massimo - reddito) / massimo);
-        totale += (figli21 * f.importo + figliDisabili21 * f.importoDisabile) * fattore;
+        totale += figli21 * f.importo * fattore;
     }
 
     const a = config.altriFamiliari;
@@ -125,6 +138,7 @@ export function calcolaIrpef(reddito, opzioni = {}) {
         detrazioniFamiliari: arrotonda(detrazioniFamiliari),
         netta: arrotonda(netta),
         sommaEsente: arrotonda(calcolaSommaEsente(reddito, giorni)),
+        trattamentoIntegrativo: arrotonda(calcolaTrattamentoIntegrativo(reddito, { lorda, detrazioni, detrazioniFamiliari, giorni })),
         aliquotaMedia: reddito > 0 ? arrotonda((netta / reddito) * 100) : 0,
     };
 }
@@ -149,6 +163,21 @@ if (import.meta.main) {
     console.log(arrotonda(calcolaDetrazioni(30000))); // 1801.36
     console.log(arrotonda(calcolaDetrazioni(60000))); // 0
     console.log(arrotonda(calcolaDetrazioni(5000, { giorni: 100 }))); // 690
+
+    // maggiorazione intera anche con metà anno
+    console.assert(Math.abs(calcolaDetrazioni(30000, { giorni: 182.5 }) - (calcolaDetrazioni(30000) - 65) / 2 - 65) < 0.01, "65 euro interi");
+
+    const trattamento = (reddito, opzioni) => calcolaIrpef(reddito, opzioni).trattamentoIntegrativo;
+    console.assert(trattamento(8000) === 0, "TI: IRPEF lorda 1.840 sotto 1.880");
+    console.assert(trattamento(8200) === 1200, "TI: IRPEF lorda 1.886 sopra 1.880");
+    console.assert(trattamento(15000) === 1200 && trattamento(15001) === 0, "TI: soglia 15.000");
+    console.assert(trattamento(10000, { giorni: 73 }) === 240, "TI: in base ai giorni");
+    // 15.100: detrazioni 1.910 + 1.190 × 12.900/13.000 + coniuge 690 − lorda 3.473
+    console.assert(trattamento(15100, { familiari: { coniuge: true } }) === 307.85, "TI: capienza con coniuge");
+    console.assert(trattamento(30000, { familiari: { figli21: 9 } }) === 0, "TI: oltre 28.000");
+
+    const familiari = (reddito, f) => arrotonda(calcolaDetrazioniFamiliari(reddito, f));
+    console.assert(familiari(15100, { coniuge: true }) === 690 && familiari(35150, { coniuge: true }) === 700, "coniuge");
 
     console.table([23947.31].map((reddito) => calcolaIrpef(reddito)));
     console.log(calcolaIrpefMensile(1710.52));
