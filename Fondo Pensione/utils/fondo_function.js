@@ -48,6 +48,7 @@ export function simulaFondo({ eta, pensione, ral, comune, lavoratore, datore, tf
             fondo: sc.fondo - aliquotaPrestazione(anniIscritto + t + 1) * sc.base,
             libero: sc.libero - tassaLibera * Math.max(0, sc.libero - sc.contanti),
             contanti: sc.contanti,
+            lordo: sc.fondo, // valore del fondo prima della tassa sulla prestazione
         });
     };
     const soloTuo = scenario(), completo = scenario();
@@ -127,6 +128,9 @@ if (import.meta.main) {
     console.assert(f.fondo > f.libero && f.libero > f.contanti * 0.9 && g.fondo > f.fondo, "il fondo batte il libero, e col datore ancora di più");
     const a = simulaFondo({ ...base, rendimento: 0, costi: 0, datore: { valore: 0, unita: "p" }, tfr: false }).confronto.soloTuo.at(-1);
     console.assert(Math.abs(a.libero - a.contanti) < 0.01 && a.fondo > a.contanti, "senza rendimento il libero è uguale ai contanti, il fondo ha la deduzione");
+    // il fondo nel confronto (usato per il ROI) non cambia con TFR e montante già accumulato, nemmeno per i loro rendimenti
+    const puro = simulaFondo({ ...base, tfr: false }), misto = simulaFondo({ ...base, montante0: 50000 }).confronto.completo.at(-1);
+    console.assert(Math.abs(misto.fondo - puro.nettoFinale) < 0.01 && Math.abs(misto.lordo - puro.montante) < 0.01, "ROI senza TFR né montante iniziale");
     // senza versamenti del lavoratore non c'è risparmio IRPEF
     console.assert(simulaFondo({ ...base, lavoratore: { valore: 0, unita: "p" } }).risparmioIrpef === 0, "niente versamento, niente risparmio");
 }

@@ -97,8 +97,8 @@
     return html + etichettaX;
   }
 
-  // 3. verdetto: per ogni 100 € di costo, fondo contro investimento libero
-  // un riquadro con una suddivisione: importi nel fondo e fuori, netto finale, rendimento ogni 100 € di costo
+  // 3. verdetto: per ogni 100 € versati, fondo contro investimento libero
+  // un riquadro con una suddivisione: importi nel fondo e fuori, netto finale, rendimento ogni 100 € versati
   function comb(titolo, w, i, x, classe) {
     return '<div class="tua ' + classe + '"><p class="etic">' + titolo + "</p>" +
       '<ul class="quote">' + [["f", "Nel fondo", w], ["l", "Fuori dal fondo", i]].map(function (q) {
@@ -155,7 +155,7 @@
       '<text x="' + (W - R) + '" y="' + (H - 1) + '" text-anchor="end">quota messa nel fondo</text></svg>';
     $("legenda-bil").innerHTML = '<span><i style="background:var(--teal)"></i>La tua scelta</span><span><i style="background:var(--teal);opacity:.4"></i>Parte nel fondo</span><span><i style="background:var(--libero)"></i>Parte fuori dal fondo</span><span><i style="background:var(--verde)"></i>Il massimo</span>';
     var info = function (c) {
-      return "<b>" + eur.format(c.w) + " l'anno nel fondo</b> e " + eur.format(c.i) + " fuori · netto " + eur.format(c.netto) + " · ogni 100 € di costo " + eur.format(c.perCento);
+      return "<b>" + eur.format(c.w) + " l'anno nel fondo</b> e " + eur.format(c.i) + " fuori · netto " + eur.format(c.netto) + " · ogni 100 € versati " + eur.format(c.perCento);
     };
     var tua = {quota: quota, w: p.versaFondo, i: p.versaLibero, netto: r.netto, perCento: r.perCento};
     var svg = el.firstChild, bl = $("bl-l"), bp = $("bl-p");
@@ -174,9 +174,9 @@
     $("bil-info").innerHTML = "<b>La tua scelta:</b> " + info(tua).replace(/^<b>/, "").replace("</b>", "");
     var tutto = curva[curva.length - 1], niente = curva[0];
     $("opzioni-bil").innerHTML = [
-      ["Tutto nel fondo", eur.format(tutto.netto), eur.format(tutto.w / 12) + " al mese nel fondo · ogni 100 € di costo " + eur.format(tutto.perCento), migliore === tutto ? "best" : ""],
-      ["La tua scelta", eur.format(r.netto), eur.format(p.versaFondo) + " l'anno nel fondo · ogni 100 € di costo " + eur.format(r.perCento), ""],
-      ["Tutto fuori dal fondo", eur.format(niente.netto), eur.format(niente.i / 12) + " al mese investiti · ogni 100 € di costo " + eur.format(niente.perCento), migliore === niente ? "best" : ""]
+      ["Tutto nel fondo", eur.format(tutto.netto), eur.format(tutto.w / 12) + " al mese nel fondo · ogni 100 € versati " + eur.format(tutto.perCento), migliore === tutto ? "best" : ""],
+      ["La tua scelta", eur.format(r.netto), eur.format(p.versaFondo) + " l'anno nel fondo · ogni 100 € versati " + eur.format(r.perCento), ""],
+      ["Tutto fuori dal fondo", eur.format(niente.netto), eur.format(niente.i / 12) + " al mese investiti · ogni 100 € versati " + eur.format(niente.perCento), migliore === niente ? "best" : ""]
     ].map(voce).join("");
     $("nota-bil").textContent = migliore.quota > 0 && migliore.quota < 1 ? "Il massimo è con " + eur.format(migliore.w) + " l'anno nel fondo e " + eur.format(migliore.i) + " fuori." :
       migliore.quota === 1 ? "Con questi dati il massimo è mettere tutto nel fondo." : "Con questi dati il massimo è investire tutto fuori dal fondo.";
@@ -241,26 +241,24 @@
     var migliore = curva.reduce(function (a, c) { return c.netto > a.netto ? c : a; });
     var maxIrpef = Math.max(migliore.irpef, r.tuttoFondo.irpef, r.tuttoLibero.irpef, r.tuo.irpef);
     var righe = [
-      ["Versi " + (scala === "m" ? "al mese" : scala === "a" ? "all'anno" : "in tutto"), function (x) { return m(x.versato); }],
-      ["− IRPEF recuperata", function (x) { return x.irpef > 0 ? "−" + m(x.irpef) : "–"; }, "pos"],
-      ["= Ti costa di tasca", function (x) { return m(x.costo); }, "tot"],
+      ["Ti costa di tasca " + (scala === "m" ? "al mese" : scala === "a" ? "all'anno" : "in tutto"), function (x) { return m(x.costo); }, "tot"],
       ["IRPEF non recuperata (oltre il limite di deduzione, stima)", function (x) { return x.irpefPersa > 0.5 ? m(x.irpefPersa) : "–"; }, "neg", function (c) { return c.irpefPersa > 0.5; }],
       ["IRPEF persa rispetto alla suddivisione che ne recupera di più", function (x) { return maxIrpef - x.irpef > 0.5 ? m(maxIrpef - x.irpef) : "–"; }, "neg", function (c) { return maxIrpef - c.irpef > 0.5; }],
       ["+ Contributo del datore", function (x) { return x.datore > 0 ? "+" + m(x.datore) : "–"; }, "pos"],
-      ["+ IRPEF reinvestita fuori", function (x) { return x.irpef > 0 ? "+" + m(x.irpef) : "–"; }, "pos"],
+      ["+ IRPEF recuperata, reinvestita fuori", function (x) { return x.irpef > 0 ? "+" + m(x.irpef) : "–"; }, "pos"],
       ["+ Rendimenti netti", function (x) { return (x.rendimenti >= 0 ? "+" : "−") + m(Math.abs(x.rendimenti)); }, "pos"],
       ["− Imposta finale", function (x) { return x.imposta > 0 ? "−" + m(x.imposta) : "–"; }, "neg"],
       ["= Netto finale", function (x) { return m(x.netto); }, "tot"],
       ["Pari a, in euro di oggi", function (x) { return m(x.nettoReale); }],
-      ["Ogni 100 € di costo", function (x) { return eur.format(x.perCento); }, "tot"]
+      ["Ogni 100 € versati", function (x) { return eur.format(x.perCento); }, "tot"]
     ];
-    if (scala !== "t") righe = righe.slice(0, 7);   // rendimenti, imposta e netto hanno senso solo su tutto il periodo: al mese e all'anno restano i flussi
+    if (scala !== "t") righe = righe.slice(0, 5);   // rendimenti, imposta e netto hanno senso solo su tutto il periodo: al mese e all'anno restano i flussi
     righe = righe.filter(function (x) { return !x[3] || cols.some(function (c) { return x[3](c[1]); }); });   // la riga facoltativa c'è solo se qualcuno perde IRPEF
     $("tabella").innerHTML = '<div class="scorri"><table class="tabella"><thead><tr><th></th>' + cols.map(function (c) { return "<th>" + c[0] + "</th>"; }).join("") + "</tr></thead><tbody>" +
       righe.map(function (x) {
         return '<tr class="' + (x[2] === "tot" ? "tot" : "") + '"><td>' + x[0] + "</td>" + cols.map(function (c) { return '<td class="' + (x[2] === "pos" || x[2] === "neg" ? x[2] : "") + '">' + x[1](c[1]) + "</td>"; }).join("") + "</tr>";
       }).join("") + "</tbody></table></div>";
-    $("nota-tabella").textContent = "Le prime due colonne mettono da parte lo stesso importo (" + eur.format((p.versaFondo + p.versaLibero) / 12) + " al mese): nel fondo ti costa meno di tasca per l'IRPEF recuperata, che qui viene reinvestita fuori dal fondo; per questo l'ultima riga rapporta il netto al costo. Il fondo ha in più il contributo del datore, ma paga costi più alti e la tassa sulla prestazione (" +
+    $("nota-tabella").textContent = "Le prime due colonne mettono da parte lo stesso importo (" + eur.format((p.versaFondo + p.versaLibero) / 12) + " al mese), quindi ti costano uguale. L'IRPEF recuperata con il fondo viene reinvestita fuori ed è già nel netto: se la spendi, il netto è più basso. Il fondo ha in più il contributo del datore, ma paga costi più alti e la tassa sulla prestazione (" +
       pct.format(r.aliquotaPrestazione * 100) + "%); fuori dal fondo si paga il " + pct.format(r.aliquotaLibera * 100) + "% sul solo guadagno e il bollo dello 0,2% l'anno.";
   }
 
@@ -306,14 +304,14 @@
     $("acc-aiuto").textContent = "= " + (accUnita === "p" ? eur2.format(v.accM) + " al mese" : pct.format(v.accM * 12 / v.ral * 100) + "% della RAL") + " · " + eur.format(v.accM * 12) + " l'anno";
     $("dat-aiuto").textContent = "= " + eur.format(v.ral * v.dat / 100) + " l'anno";
     $("info-datore").textContent = eur.format(v.accM * 12) + " l'anno. Il datore versa solo se nel fondo metti almeno lo " + pct.format(Confronto.config.minimoDatore) + "% della RAL (" + eur.format(minimo) +
-      " l'anno). Nel fondo si deduce fino a " + eur2.format(limite) + " l'anno, contributo del datore compreso: oltre, ogni euro in più ti costa per intero.";
+      " l'anno). Nel fondo si deduce fino a " + eur2.format(limite) + " l'anno, contributo del datore compreso: oltre, sugli euro in più non recuperi IRPEF.";
     $("riga-conf").classList.toggle("mosso", toccato);
     $("bil-ottimo").hidden = !toccato;
     $("bil-nota").textContent = toccato ? "" : "Stai vedendo la suddivisione che rende di più. Muovi il cursore per provarne un'altra.";
     $("bil").style.setProperty("--fondo", v.bil + "%");
     $("bil-out").textContent = curva ? Math.round(quota * 100) + "% fondo · " + Math.round((1 - quota) * 100) + "% fuori" : "–";
     $("costo-aiuto").textContent = curva ? "Nel fondo " + eur.format(p.versaFondo / 12) + " al mese (" + eur.format(p.versaFondo) + " l'anno, ne recuperi " + eur.format(p.versaFondo - Confronto.costoFondo(p, p.versaFondo)) +
-      " di IRPEF" + (Confronto.datoreDi(p, p.versaFondo) > 0 ? " e il datore aggiunge " + eur.format(p.ral * p.datore / 100) : "") + "), fuori " + eur.format(p.versaLibero / 12) + " al mese. In tutto ti costa di tasca " + eur.format(r.costoAnno1) + " l'anno." : "Imposta un importo mensile.";
+      " di IRPEF, reinvestiti fuori" + (Confronto.datoreDi(p, p.versaFondo) > 0 ? ", e il datore aggiunge " + eur.format(p.ral * p.datore / 100) : "") + "), fuori " + eur.format(p.versaLibero / 12) + " al mese. In tutto ti costa di tasca " + eur.format(p.versaFondo + p.versaLibero) + " l'anno." : "Imposta un importo mensile.";
     ["grafico-bil", "grafico"].forEach(function (id) { $(id).innerHTML = ""; });
     if (!curva) {
       box.innerHTML = '<p class="avviso lieve">Imposta almeno un importo (nel fondo o fuori) per vedere il confronto.</p>';

@@ -119,13 +119,14 @@
     $("nota-bilancio").textContent = "Cifre versate, senza rendimenti. Il TFR non è nel conto: è tuo comunque, nel fondo o in azienda.";
   }
 
-  // ROI: quanto ottieni rispetto a quello che versi di tasca tua. Senza TFR e già accumulato: erano tuoi comunque.
+  // ROI: quanto ottieni rispetto a quello che versi di tasca tua. Senza TFR e già accumulato, né i loro rendimenti: erano tuoi comunque.
+  // confronto.completo segue solo i tuoi versamenti e quelli del datore.
   // Tutti gli anni: netto finale + IRPEF recuperata. Primo anno: valore del fondo a fine anno + IRPEF recuperata − tassa sulla prestazione
-  // ponytail: nel primo anno i rendimenti includono quelli sul già accumulato e la tassa è l'aliquota finale
+  // ponytail: nel primo anno la tassa è l'aliquota finale
   function roiDi(r, tot, lordo) {
-    var x = r.righe[0], w = tot ? r.versamenti.lavoratore : x.lavoratore;
-    return {w: w, ottieni: tot ? (lordo ? r.montante : r.nettoFinale) + r.risparmioIrpef - r.versamenti.tfr - r.punti[0].montante
-      : w + x.risparmio + x.datore + r.punti[1].rendimenti - (x.dedotto + x.datore) * r.aliquotaPrestazione};
+    var x = r.righe[0], c = r.confronto.completo, fine = c[c.length - 1], w = tot ? r.versamenti.lavoratore : x.lavoratore;
+    return {w: w, ottieni: tot ? (lordo ? fine.lordo : fine.fondo) + r.risparmioIrpef
+      : c[1].lordo + x.risparmio - (x.dedotto + x.datore) * r.aliquotaPrestazione};
   }
   function roiTesto(q) { return q.w > 0 ? (q.ottieni >= q.w ? "+" : "−") + pct.format(Math.abs(q.ottieni / q.w - 1) * 100) + "%" : "–"; }
 

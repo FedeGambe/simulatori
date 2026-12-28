@@ -47,6 +47,7 @@ function simulaFondo({ eta, pensione, ral, comune, lavoratore, datore, tfr = tru
             fondo: sc.fondo - aliquotaPrestazione(anniIscritto + t + 1) * sc.base,
             libero: sc.libero - tassaLibera * Math.max(0, sc.libero - sc.contanti),
             contanti: sc.contanti,
+            lordo: sc.fondo, // valore del fondo prima della tassa sulla prestazione
         });
     };
     const soloTuo = scenario(), completo = scenario();

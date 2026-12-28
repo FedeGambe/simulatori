@@ -11,6 +11,7 @@ const fondoCfg = JSON.parse(readFileSync(join(import.meta.dirname, "../../Fondo 
 // p: { eta, pensione, ral, comune, versaFondo, versaLibero (€ all'anno, costanti), datore (% della RAL), rendFondo, costiFondo, statoFondo,
 //      rendLibero, costiLibero, statoLibero, inflazione, crescita } (rendimenti, costi, stato, inflazione, crescita in %)
 // semplificazioni: importi costanti in euro; il contributo del datore c'è solo se versi nel fondo almeno minimoDatore% della RAL (RAL di oggi); niente TFR (è tuo comunque).
+// costo di tasca = tutto quello che versi: l'IRPEF recuperata si reinveste fuori dal fondo, quindi sta nel netto e non si toglie anche dal costo
 // extra: array facoltativo, un importo per anno in più (l'IRPEF recuperata nel fondo, reinvestita fuori): entra nel valore e nella base della tassa, non in versati
 export function simulaLibero({ eta, anni, versamento, rendimento, costi, titoliStato, extra = [] }, cfg = config, fiscale = fondoCfg) {
     const g = (rendimento - costi) / 100 - cfg.bolloTitoli;
@@ -38,7 +39,7 @@ function fondoCon(p, w) {
     });
 }
 
-// quanto ti esce di tasca il primo anno versando w nel fondo: w meno l'IRPEF recuperata
+// w meno l'IRPEF recuperata il primo anno: serve a mostrare quanta IRPEF torna, non è il costo del confronto (lì il recupero è reinvestito)
 export function costoFondo(p, w) {
     if (w <= 0) return 0;
     const r = simulaFondo({
@@ -58,7 +59,7 @@ function esito(p, w, i, deflatore) {
     const versato = (f ? f.versamenti.lavoratore : 0) + (l ? l.versati : 0), irpef = f ? f.risparmioIrpef : 0, datore = f ? f.versamenti.datore : 0;
     const lordo = (f ? f.montante : 0) + (l ? l.punti.at(-1).valore : 0);
     const imposta = (f ? f.imposta : 0) + (l ? l.punti.at(-1).valore - l.netto : 0);
-    const netto = lordo - imposta, costo = versato - irpef;
+    const netto = lordo - imposta, costo = versato;
     // stima dell'IRPEF non recuperata: versamenti oltre il limite di deduzione, all'aliquota media recuperata sulla parte dedotta
     const irpefPersa = f ? f.righe.reduce((s, x) => s + (x.dedotto > 0 ? Math.max(0, x.lavoratore - x.dedotto) * x.risparmio / x.dedotto : 0), 0) : 0;
     return { w, i, netto, irpefPersa, nettoReale: netto / deflatore, costo, perCento: costo > 0 ? netto / costo * 100 : 0, versato, irpef, datore, rendimenti: lordo - versato - datore - irpef, imposta };
@@ -78,25 +79,24 @@ export function simulaConfronto(p, cfg = config, fiscale = fondoCfg) {
     const punti = [{ eta: p.eta, fondo: 0, libero: 0, totale: 0, versati: 0, costo: 0 }];
     f.righe.forEach((x, t) => {
         base += x.dedotto + x.datore;
-        costo += x.lavoratore - x.risparmio + p.versaLibero;
+        costo += x.lavoratore + p.versaLibero;
         const fondo = f.punti[t + 1].montante - aliquota(t + 1) * base;
         const libero = l.punti[t + 1].netto;
         punti.push({ eta: x.eta + 1, fondo, libero, totale: fondo + libero, versati: f.punti[t + 1].versati + l.punti[t + 1].versati, costo });
     });
 
     const netto = punti[anni].totale;
-    const costoAnno1 = f.righe[0].lavoratore - f.righe[0].risparmio + p.versaLibero;
     const out = {
         anni, deflatore, punti, fondo: f, libero: l, tuo: esito(p, p.versaFondo, p.versaLibero, deflatore),
         parteFondo: esito(p, p.versaFondo, 0, deflatore), parteLibero: esito(p, 0, p.versaLibero, deflatore), // le due metà della tua suddivisione, ognuna col suo costo
-        netto, nettoReale: netto / deflatore, costo, costoAnno1,
+        netto, nettoReale: netto / deflatore, costo,
         guadagno: netto - costo, perCento: costo > 0 ? netto / costo * 100 : 0,
         versatoFondo: f.versamenti.lavoratore, versatoDatore: f.versamenti.datore, versatoLibero: l.versati,
         risparmioIrpef: f.risparmioIrpef, impostaPrestazione: f.imposta, aliquotaPrestazione: f.aliquotaPrestazione, aliquotaLibera: l.tassa,
     };
     const tot = p.versaFondo + p.versaLibero;
     if (tot > 0) {
-        // le due strade pure, con gli stessi soldi messi da parte (il costo di tasca è diverso: il fondo recupera IRPEF)
+        // le due strade pure, con gli stessi soldi messi da parte e quindi lo stesso costo di tasca
         out.tuttoFondo = serieIntera(p, tot, 0, deflatore, aliquota);
         out.tuttoLibero = serieIntera(p, 0, tot, deflatore, aliquota);
         // rendimento lordo dell'investimento libero che lo porta alla pari con il fondo (a parità di netto ogni 100 € di costo)
@@ -145,7 +145,12 @@ if (import.meta.main) {
     const r = simulaConfronto(base);
     console.log(Math.round(r.netto), Math.round(r.costo), r.perCento.toFixed(0), "pareggio", r.pareggio?.toFixed(2), r.tuttoFondo.perCento.toFixed(0), r.tuttoLibero.perCento.toFixed(0), Date.now() - t0, "ms");
     console.assert(r.anni === 32 && r.punti.length === 33, "un punto per anno");
-    console.assert(r.costo < r.versatoFondo, "il costo è sotto il versato: IRPEF recuperata");
+    // l'IRPEF recuperata è reinvestita: sta nel netto, quindi non riduce anche il costo (sarebbe contata due volte)
+    console.assert(r.risparmioIrpef > 0 && Math.abs(r.costo - r.versatoFondo) < 0.01 && Math.abs(r.tuttoFondo.costo - r.tuttoLibero.costo) < 0.01, "stesso costo per le due strade");
+    // al rendimento di pareggio le due strade danno lo stesso netto
+    const pari = simulaConfronto({ ...base, versaFondo: 0, versaLibero: 2000, rendLibero: r.pareggio });
+    const fondoPari = simulaConfronto({ ...base, rendLibero: base.rendLibero });
+    console.assert(Math.abs(pari.netto - fondoPari.netto) < 1, "pareggio = stesso netto", pari.netto, fondoPari.netto);
     // a pari rendimento il fondo vince grazie a deduzione e datore
     console.assert(r.tuttoFondo.perCento > r.tuttoLibero.perCento, "a pari rendimento il fondo batte il libero");
     console.assert(r.pareggio > base.rendFondo, "il libero deve rendere di più per pareggiare");
