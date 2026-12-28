@@ -122,7 +122,7 @@ fieldset{border:0; margin:0; padding:0; min-width:0}
 select,input[type=number],input[type=text],input[type=date]{width:100%; font:inherit; color:var(--ink); background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:0 12px; min-height:44px}
 select{appearance:none; background-image:linear-gradient(45deg,transparent 50%,var(--ink-3) 50%),linear-gradient(135deg,var(--ink-3) 50%,transparent 50%);
   background-position:calc(100% - 18px) 50%, calc(100% - 13px) 50%; background-size:5px 5px; background-repeat:no-repeat; padding-right:36px}
-input[type=number]{font-family:var(--f-data); font-variant-numeric:tabular-nums}
+input[type=number],input[inputmode=decimal]{font-family:var(--f-data); font-variant-numeric:tabular-nums}
 input[aria-invalid=true]{border-color:var(--rosso); background:var(--rosso-soft)}
 .con-unita{position:relative}
 .con-unita input{padding-right:76px}
@@ -452,7 +452,7 @@ h1,h2,legend,.gtitolo,.titolo-sez,.testata h1{font-family:var(--f-display); lett
             <label class="segmento"><input type="radio" name="modo" value="mensile"><span>Lordo mensile</span></label>
           </div></fieldset>
         <div class="campo" id="blocco-ral"><label class="etichetta" for="ral">Retribuzione annua lorda (RAL)</label>
-          <div class="con-unita"><input type="number" id="ral" name="ral" inputmode="decimal" step="500" value="30000" aria-describedby="ral-e"><span class="unita">€</span></div>
+          <div class="con-unita"><input type="text" id="ral" name="ral" inputmode="decimal" autocomplete="off" value="30000" aria-describedby="ral-e"><span class="unita">€</span></div>
           <p class="errore-campo" id="ral-e" role="alert" hidden></p></div>
         <div class="campo" id="blocco-mens" hidden><label class="etichetta" for="mens">Lordo mensile</label>
           <div class="con-unita"><input type="text" id="mens" name="mens" inputmode="decimal" autocomplete="off" value="2000" aria-describedby="mens-e"><span class="unita">€/mese</span></div>
@@ -485,13 +485,13 @@ h1,h2,legend,.gtitolo,.titolo-sez,.testata h1{font-family:var(--f-display); lett
           </select></div>
         <div class="coppia">
           <div class="campo"><label class="etichetta" for="pl">Previdenza compl. (tua)</label>
-            <div class="valore-unita"><input type="number" id="pl" name="pl" inputmode="decimal" step="0.1" value="0" aria-describedby="pl-e"><select id="pl-u" aria-label="Unità"><option value="p">%</option><option value="e">€/mese</option></select></div>
+            <div class="valore-unita"><input type="text" id="pl" name="pl" inputmode="decimal" autocomplete="off" value="0" aria-describedby="pl-e"><select id="pl-u" aria-label="Unità"><option value="p">%</option><option value="e">€/mese</option></select></div>
             <p class="errore-campo" id="pl-e" role="alert" hidden></p></div>
           <div class="campo"><label class="etichetta" for="pd">Previdenza compl. (ditta)</label>
-            <div class="valore-unita"><input type="number" id="pd" name="pd" inputmode="decimal" step="0.1" value="0" aria-describedby="pd-e"><select id="pd-u" aria-label="Unità"><option value="p">%</option><option value="e">€/mese</option></select></div>
+            <div class="valore-unita"><input type="text" id="pd" name="pd" inputmode="decimal" autocomplete="off" value="0" aria-describedby="pd-e"><select id="pd-u" aria-label="Unità"><option value="p">%</option><option value="e">€/mese</option></select></div>
             <p class="errore-campo" id="pd-e" role="alert" hidden></p></div>
           <div class="campo"><label class="etichetta" for="ps">Assistenza sanitaria</label>
-            <div class="con-unita corto"><input type="number" id="ps" name="ps" inputmode="decimal" step="1" value="0" aria-describedby="ps-e"><span class="unita">€/mese</span></div>
+            <div class="con-unita corto"><input type="text" id="ps" name="ps" inputmode="decimal" autocomplete="off" value="0" aria-describedby="ps-e"><span class="unita">€/mese</span></div>
             <p class="errore-campo" id="ps-e" role="alert" hidden></p></div>
         </div>
         <p class="aiuto">Importi in €/mese: contano per 12 mesi, non per 13ª e 14ª. Previdenza e sanità: escono dal netto e sono dedotte dall'imponibile (limiti annui 5.300 € e 3.615,20 €; la quota ditta consuma il limite). La previdenza si dà in % della retribuzione lorda mensile o in €.</p>
@@ -571,7 +571,7 @@ h1,h2,legend,.gtitolo,.titolo-sez,.testata h1{font-family:var(--f-display); lett
     <p class="kpi num" id="imp">–</p>
     <p class="kpi-sub" id="imp-sub"></p>
     <div class="campo"><label class="etichetta" for="extra">Versamento extra al fondo pensione, all'anno</label>
-      <div class="con-unita corto"><input type="number" id="extra" inputmode="decimal" min="0" step="100" value="1000"><span class="unita">€</span></div></div>
+      <div class="con-unita corto"><input type="text" id="extra" inputmode="decimal" autocomplete="off" value="1000"><span class="unita">€</span></div></div>
     <div id="confronto-imp" aria-live="polite"></div>
     <p class="nota">Ipotesi: versamento trattenuto in busta. Se versi per conto tuo e deduci nel 730 le detrazioni non cambiano e il risparmio può essere diverso. Il fondo ha poi la sua tassazione all'uscita: vedi il <a href="../fondo-pensione/fondo-pensione.html">simulatore fondo pensione</a>.</p>
     </div>
@@ -663,9 +663,9 @@ h1,h2,legend,.gtitolo,.titolo-sez,.testata h1{font-family:var(--f-display); lett
   <a href="#risultato">Vedi perché</a>
 </div>
 
-<script src="comuni.js?v=5"></script>
-<script src="script.js?v=5"></script>
-<script src="dashboard.js?v=5"></script>
+<script src="comuni.js?v=6"></script>
+<script src="script.js?v=6"></script>
+<script src="dashboard.js?v=6"></script>
 <script>
 (function () {
   var barra = document.getElementById("barra");

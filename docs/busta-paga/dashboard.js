@@ -39,13 +39,11 @@
     $("blocco-ass").hidden = !stato.ass;
   }
 
-  // "1500;200,50" -> 1700,5 (virgola = decimali, punto = migliaia); NaN se qualcosa non è un numero
+  // "1500;200,50" -> 1700,5 (formati: Busta.leggiNumero); NaN se qualcosa non è un numero
   function sommaMensile(testo) {
     var parti = testo.split(";").map(function (p) { return p.trim(); }).filter(Boolean), tot = 0;
     for (var i = 0; i < parti.length; i++) {
-      var p = parti[i];
-      if (p.indexOf(",") >= 0 || /^\d{1,3}(\.\d{3})+$/.test(p)) p = p.replace(/\./g, "").replace(",", ".");
-      var n = /^\d+(\.\d+)?$/.test(p) ? parseFloat(p) : NaN;
+      var n = Busta.leggiNumero(parti[i]);
       if (isNaN(n)) return NaN;
       tot += n;
     }
@@ -63,18 +61,18 @@
     var riga = document.createElement("div");
     riga.className = "voce";
     riga.innerHTML = '<input type="text" class="v-d" placeholder="Es. Ebitermo" aria-label="Descrizione voce">' +
-      '<input type="number" class="v-v" step="0.01" aria-label="Valore voce">' +
+      '<input type="text" class="v-v" inputmode="decimal" autocomplete="off" aria-label="Valore voce">' +
       '<select class="v-t" aria-label="Unità"><option value="e">€/mese</option><option value="p">%</option></select>' +
       '<button type="button" class="v-x" aria-label="Rimuovi voce">×</button>';
     riga.querySelector(".v-d").value = d || "";
-    riga.querySelector(".v-v").value = v || 0;
+    riga.querySelector(".v-v").value = String(v || 0).replace(".", ",");   // nei link i decimali hanno il punto
     riga.querySelector(".v-t").value = t === "p" ? "p" : "e";
     $("voci").appendChild(riga);
   }
 
   function vociDaPagina() {
     return [].map.call(document.querySelectorAll(".voce"), function (r) {
-      return [r.querySelector(".v-d").value, r.querySelector(".v-t").value, r.querySelector(".v-v").value];
+      return [r.querySelector(".v-d").value, r.querySelector(".v-t").value, Busta.leggiNumero(r.querySelector(".v-v").value)];
     });
   }
 
@@ -99,7 +97,7 @@
     Object.keys(CAMPI).forEach(function (id) {
       if (id === "ral" && mensile) return;
       var c = CAMPI[id], el = $(id), err = $(id + "-e");
-      var n = parseFloat(String(el.value).replace(",", "."));
+      var n = Busta.leggiNumero(el.value);
       var max = UNITA.indexOf(id) >= 0 && $(id + "-u").value === "p" ? 100 : c[2];
       var bad = isNaN(n) || n < c[1] || n > max;
       el.setAttribute("aria-invalid", bad);
@@ -129,7 +127,7 @@
     v.voci = []; v.vociUi = [];
     var badV = false;
     [].forEach.call(document.querySelectorAll(".voce"), function (r) {
-      var iv = r.querySelector(".v-v"), t = r.querySelector(".v-t").value, n = parseFloat(String(iv.value).replace(",", "."));
+      var iv = r.querySelector(".v-v"), t = r.querySelector(".v-t").value, n = Busta.leggiNumero(iv.value);
       var bad = isNaN(n) || n < 0 || n > (t === "p" ? 100 : 10000);
       iv.setAttribute("aria-invalid", bad);
       if (bad) { badV = true; return; }
@@ -295,7 +293,7 @@
   var ultimo;   // {ral, opz, r} dell'ultimo risultato valido
   function focus() {
     if (!ultimo) return;
-    var r = ultimo.r, opz = ultimo.opz, x = Math.max(0, parseFloat($("extra").value) || 0), d = opz.deduzioni;
+    var r = ultimo.r, opz = ultimo.opz, x = Math.max(0, Busta.leggiNumero($("extra").value) || 0), d = opz.deduzioni;
     var n = Busta.calcolaNetto(ultimo.ral, Object.assign({}, opz, {deduzioni: Object.assign({}, d, {previdenzaComplementare: d.previdenzaComplementare + x / r.pagamenti})}));
     $("imp").textContent = eur.format(r.imponibileFiscale);
     var i = r.imponibileFiscale;
@@ -461,7 +459,7 @@
   try {
     new URLSearchParams(location.hash.slice(1)).forEach(function (val, k) {
       if (FAMIGLIA.indexOf(k) >= 0) $("famiglia").open = true;
-      if (CAMPI[k]) $(k).value = val;
+      if (CAMPI[k]) $(k).value = val.replace(".", ",");   // nei link i decimali hanno il punto
       else if (k === "mens") $("mens").value = val;
       else if (k === "dataass") $("dataass").value = val;
       else if (k === "plu" || k === "pdu") $(k.slice(0, 2) + "-u").value = val === "e" ? "e" : "p";

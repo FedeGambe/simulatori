@@ -148,6 +148,16 @@ function calcolaIrpefMensile(imponibileMensile, mensilita = 14, opzioni = {}) {
 }
 
 
+// testo scritto dall'utente -> numero; NaN se non è un numero positivo
+// italiano: "1000,45", "1.000,45", "1.000" (= mille); con il punto decimale: "1000.45", "1,000.45"
+function leggiNumero(testo) {
+    const t = String(testo).replace(/[\s€]/g, "");
+    if (/^(\d*|[1-9]\d{0,2}(\.\d{3})+)(,\d*)?$/.test(t)) return parseFloat(t.replace(/\./g, "").replace(",", "."));
+    if (/^(\d*|[1-9]\d{0,2}(,\d{3})+)\.\d*$/.test(t)) return parseFloat(t.replace(/,/g, ""));
+    return NaN;
+}
+
+
 
 const config = leggiConfig("contributi.json");
 
@@ -454,5 +464,5 @@ function calcolaNetto(ral, { mensilita = 14, ...opzioni } = {}) {
 }
 
 
-window.Busta = { calcolaNetto: calcolaNetto, calcolaDeduzioni: calcolaDeduzioni, cercaComuni: cercaComuni, trovaComune: trovaComune, elencoRegioni: elencoRegioni, anno: CONFIG["irpef.json"].anno, aggiornato: CONFIG["irpef.json"].aggiornato, maggiorazione: CONFIG["irpef.json"].detrazioni.maggiorazione };
+window.Busta = { leggiNumero: leggiNumero, calcolaNetto: calcolaNetto, calcolaDeduzioni: calcolaDeduzioni, cercaComuni: cercaComuni, trovaComune: trovaComune, elencoRegioni: elencoRegioni, anno: CONFIG["irpef.json"].anno, aggiornato: CONFIG["irpef.json"].aggiornato, maggiorazione: CONFIG["irpef.json"].detrazioni.maggiorazione };
 })();

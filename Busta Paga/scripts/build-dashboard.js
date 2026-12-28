@@ -18,7 +18,7 @@ const adatta = (testo) => testo
 const irpef = adatta(leggi("utils/irpef_function.js"))
     .replace(/function leggiConfig[\s\S]*?\n\}\n/, "function leggiConfig(nome) {\n    return CONFIG[nome];\n}\n");
 
-const corpo = ["contributi_function", "addizionali_function", "netto_function"].map((f) => adatta(leggi(`utils/${f}.js`))).join("\n");
+const corpo = ["numero_function", "contributi_function", "addizionali_function", "netto_function"].map((f) => adatta(leggi(`utils/${f}.js`))).join("\n");
 
 const script = `// GENERATO da scripts/build-dashboard.js: non modificare a mano.
 (function () {
@@ -31,7 +31,7 @@ var CONFIG = {
 };
 ${irpef}
 ${corpo}
-window.Busta = { calcolaNetto: calcolaNetto, calcolaDeduzioni: calcolaDeduzioni, cercaComuni: cercaComuni, trovaComune: trovaComune, elencoRegioni: elencoRegioni, anno: CONFIG["irpef.json"].anno, aggiornato: CONFIG["irpef.json"].aggiornato, maggiorazione: CONFIG["irpef.json"].detrazioni.maggiorazione };
+window.Busta = { leggiNumero: leggiNumero, calcolaNetto: calcolaNetto, calcolaDeduzioni: calcolaDeduzioni, cercaComuni: cercaComuni, trovaComune: trovaComune, elencoRegioni: elencoRegioni, anno: CONFIG["irpef.json"].anno, aggiornato: CONFIG["irpef.json"].aggiornato, maggiorazione: CONFIG["irpef.json"].detrazioni.maggiorazione };
 })();
 `;
 
