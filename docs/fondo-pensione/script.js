@@ -2,7 +2,7 @@
 (function () {
 "use strict";
 var Busta = window.Busta, calcolaNetto = Busta.calcolaNetto, calcolaDeduzioni = Busta.calcolaDeduzioni;
-const config = {"anno":2026,"tfr":{"quotaAnnua":0.0691,"fonte":"Art. 2120 c.c.: retribuzione / 13,5, meno lo 0,50% di contributo INPS"},"imposta":{"rendimenti":0.2,"rendimentiTitoliStato":0.125,"rendimentiLiberi":0.26,"fonte":"D.Lgs. 252/2005 art. 17: 20% sul risultato netto annuo del fondo, 12,5% sulla parte in titoli di Stato. Investimento libero: 26% sul guadagno, 12,5% sui titoli di Stato"},"prestazione":{"aliquota":0.15,"minima":0.09,"dopoAnni":15,"riduzionePerAnno":0.003,"fonte":"D.Lgs. 252/2005 art. 11 c. 6: 15% ridotto di 0,30 punti per ogni anno oltre il 15°, fino al 9%"}};
+const config = {"anno":2026,"tfr":{"quotaAnnua":0.0691,"fonte":"Art. 2120 c.c.: retribuzione / 13,5, meno lo 0,50% di contributo INPS"},"imposta":{"rendimenti":0.2,"rendimentiTitoliStato":0.125,"rendimentiLiberi":0.26,"fonte":"D.Lgs. 252/2005 art. 17: 20% sul risultato netto annuo del fondo, 12,5% sulla parte in titoli di Stato. Investimento libero: 26% sul guadagno, 12,5% sui titoli di Stato"},"prestazione":{"aliquota":0.15,"minima":0.09,"dopoAnni":15,"riduzionePerAnno":0.003,"capitaleMassimo":0.5,"fonte":"D.Lgs. 252/2005 art. 11 c. 6: 15% ridotto di 0,30 punti per ogni anno oltre il 15°, fino al 9%. In capitale al massimo il 50% (art. 11 c. 3): l'aumento al 60% della L. 199/2025 è stato soppresso dalla L. 112/2026, art. 16-ter"}};
 
 // quanta IRPEF (e addizionali) fa risparmiare la deduzione: differenza di netto con e senza fondo,
 // più la somma dedotta (che nel netto "con fondo" è uscita dalla busta).
@@ -100,6 +100,8 @@ function simulaFondo({ eta, pensione, ral, comune, lavoratore, datore, tfr = tru
         // quanto costa davvero ogni euro versato dal lavoratore, dopo il risparmio fiscale
         costoReale: somma.lavoratore > 0 ? Math.max(0, (somma.lavoratore - risparmio) / somma.lavoratore) : 1,
         montante, rendimenti: montante - versati, imposta: impostaFinale, nettoFinale: montante - impostaFinale,
+        // subito in capitale di norma solo una parte: il resto arriva come rendita o a rate
+        capitale: (montante - impostaFinale) * p.capitaleMassimo,
         montanteReale: montante / deflatore, nettoFinaleReale: (montante - impostaFinale) / deflatore,
     };
 }

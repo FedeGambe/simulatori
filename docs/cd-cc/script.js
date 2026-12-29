@@ -1,67 +1,60 @@
 // GENERATO da "CD CC"/scripts/build-dashboard.js: non modificare a mano.
-const costi = {"anno":2026,"fonte":"Imposta sostitutiva 26% sugli interessi; bollo conto corrente 34,20 € fisso oltre 5.000 €; bollo conto deposito 0,2%","impostaRendimento":26,"impostaGiacenza":34.2,"limiteGiacenza":5000,"impostaBollo":0.2};
+const costi = {"anno":2026,"fonte":"Imposta sostitutiva 26% su interessi e guadagni, 12,5% sui titoli di Stato; bollo conto corrente 34,20 € fisso oltre 5.000 €; bollo 0,2% annuo su conto deposito, titoli e fondi","impostaRendimento":26,"impostaTitoliStato":12.5,"impostaGiacenza":34.2,"limiteGiacenza":5000,"impostaBollo":0.2};
 
-const IMPOSTA_RENDIMENTO = costi.impostaRendimento;   // % sugli interessi, CC e CD
-const IMPOSTA_GIACENZA = costi.impostaGiacenza;       // € all'anno, solo CC
 const LIMITE_GIACENZA = costi.limiteGiacenza;         // € sopra cui il CC paga il bollo
-const IMPOSTA_BOLLO = costi.impostaBollo;             // % all'anno sulla giacenza, solo CD
 
-function interessiLordi(giacenza, tasso, anni) {
-    return giacenza * tasso / 100 * anni;
+// bollo di `mesi` mesi: fisso oltre la soglia per il conto corrente, in percentuale per tutto il resto
+function bollo(tipo, valore, mesi) {
+    if (tipo === "cc") return valore > LIMITE_GIACENZA ? costi.impostaGiacenza * mesi / 12 : 0;
+    return valore * costi.impostaBollo / 100 * mesi / 12;
 }
 
-function nettoDopoImposta(lordo) {
-    return lordo - (lordo * IMPOSTA_RENDIMENTO / 100);
-}
-
-function bolloCC(giacenza, anni) {
-    if (giacenza > LIMITE_GIACENZA) {
-        return IMPOSTA_GIACENZA * anni;
+// Quanto rende `capitale` in `mesi` mesi.
+// tipo: "cc" conto corrente, "cd" conto deposito, "ts" titoli di Stato (BOT/BTP), "fm" fondo monetario
+// s: { tasso (% lordo annuo), costi (% annuo, solo fm), promoMesi e tassoDopo (solo cd: dopo promoMesi il tasso diventa tassoDopo) }
+// Interessi accreditati e reinvestiti ogni 12 mesi, al netto di imposta e bollo; nel frattempo interesse semplice.
+// Il fondo monetario non distribuisce: cresce ogni anno al lordo e paga l'imposta sul guadagno solo alla fine.
+function rendi(tipo, capitale, s, mesi) {
+    const aliquota = (tipo === "ts" ? costi.impostaTitoliStato : costi.impostaRendimento) / 100;
+    const tassoMese = (m) => (tipo === "cd" && s.promoMesi && m >= s.promoMesi ? s.tassoDopo ?? 0 : s.tasso - (tipo === "fm" ? s.costi ?? 0 : 0)) / 1200;
+    let valore = capitale, lordo = 0, imposta = 0, bolli = 0;
+    for (let da = 0; da < mesi; da += 12) {
+        const a = Math.min(mesi, da + 12);
+        let interessi = 0;
+        for (let m = da; m < a; m++) interessi += valore * tassoMese(m);
+        const b = bollo(tipo, valore, a - da);
+        const i = tipo === "fm" ? 0 : interessi * aliquota;
+        lordo += interessi; bolli += b; imposta += i;
+        valore += interessi - i - b;
     }
-    return 0;
-}
-
-function bolloCD(giacenza, anni) {
-    return giacenza * (IMPOSTA_BOLLO / 100) * anni;
-}
-
-function nettoCC(giacenza, tasso, anni) {
-    return nettoDopoImposta(interessiLordi(giacenza, tasso, anni)) - bolloCC(giacenza, anni);
-}
-
-function nettoCD(giacenza, tasso, anni) {
-    return nettoDopoImposta(interessiLordi(giacenza, tasso, anni)) - bolloCD(giacenza, anni);
-}
-
-function conviene(giacenza, tassoCC, tassoCD, anni) {
-    const cc = nettoCC(giacenza, tassoCC, anni);
-    const cd = nettoCD(giacenza, tassoCD, anni);
-    if (cc > cd) {
-        return "CC";
+    if (tipo === "fm") {
+        imposta = Math.max(0, lordo) * aliquota;
+        valore -= imposta;
     }
-    return "CD";
+    return { lordo, imposta, bollo: bolli, netto: valore - capitale, valore };
 }
 
-// Netto con una parte della giacenza nel CC e il resto nel CD.
-function nettoSplit(giacenza, quotaCC, tassoCC, tassoCD, anni) {
-    return nettoCC(quotaCC, tassoCC, anni) + nettoCD(giacenza - quotaCC, tassoCD, anni);
-}
-
-// Quota migliore da mettere nel CC. Il netto è una retta con un salto a LIMITE_GIACENZA
-// (sopra la soglia scatta il bollo fisso), quindi il massimo è in uno di tre punti:
-// niente nel CC, esattamente la soglia (ultimo euro senza bollo), tutto nel CC.
-function migliorSplit(giacenza, tassoCC, tassoCD, anni) {
-    const candidati = [0, Math.min(LIMITE_GIACENZA, giacenza), giacenza];
-    let migliore = candidati[0];
-    for (const quota of candidati) {
-        if (nettoSplit(giacenza, quota, tassoCC, tassoCD, anni) > nettoSplit(giacenza, migliore, tassoCC, tassoCD, anni)) {
-            migliore = quota;
+// tutte le strade, più quella mista: fino a 5.000 € nel conto corrente (niente bollo) e il resto nello strumento migliore.
+// strumenti: { cc, cd, ts, fm } con i parametri di rendi(); se uno manca non entra nel confronto
+function confronta(capitale, strumenti, mesi) {
+    const voci = Object.entries(strumenti).filter(([, s]) => s).map(([tipo, s]) => ({ tipo, ...rendi(tipo, capitale, s, mesi) }));
+    let misto = null;
+    if (strumenti.cc && capitale > LIMITE_GIACENZA) {
+        const cc = rendi("cc", LIMITE_GIACENZA, strumenti.cc, mesi), resto = capitale - LIMITE_GIACENZA;
+        for (const { tipo } of voci) {
+            if (tipo === "cc") continue;
+            const x = rendi(tipo, resto, strumenti[tipo], mesi);
+            if (!misto || cc.netto + x.netto > misto.netto) {
+                misto = { tipo: "misto", con: tipo, quotaCC: LIMITE_GIACENZA, lordo: cc.lordo + x.lordo, imposta: cc.imposta + x.imposta, bollo: cc.bollo + x.bollo, netto: cc.netto + x.netto, valore: capitale + cc.netto + x.netto };
+            }
         }
     }
-    return migliore;
+    const migliore = [...voci, misto].filter(Boolean).reduce((a, x) => (x.netto > a.netto + 0.005 ? x : a));
+    return { voci, misto, migliore };
 }
 
-function euro(x) {
-    return Math.round(x * 100) / 100;
+// quanto vale, in euro di oggi, il guadagno: il valore finale tolta l'inflazione, meno il capitale
+function guadagnoReale(capitale, netto, inflazione, mesi) {
+    return (capitale + netto) / (1 + inflazione / 100) ** (mesi / 12) - capitale;
 }
 

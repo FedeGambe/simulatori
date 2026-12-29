@@ -9,6 +9,15 @@
       { "da": 50000, "aliquota": 0.43 }
     ]
   },
+  "provvisorio": {
+    "anno": 2027,
+    "fonte": "Disegno di legge di bilancio 2027 approvato dalla Camera il 22/12/2026, da verificare sul testo in Gazzetta Ufficiale: per il solo 2027 il 33% arriva a 55.000 euro. Tutto il resto (INPS, detrazioni, cuneo, addizionali) resta quello del 2026",
+    "fasce": [
+      { "da": 0, "a": 28000, "aliquota": 0.23 },
+      { "da": 28000, "a": 55000, "aliquota": 0.33 },
+      { "da": 55000, "aliquota": 0.43 }
+    ]
+  },
   "detrazioni": {
     "fonte": "Art. 13 c. 1 TUIR - detrazioni per lavoro dipendente",
     "fasce": [

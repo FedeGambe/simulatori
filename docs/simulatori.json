@@ -2,11 +2,11 @@
     {
         "id": "cd-cc",
         "categoria": "finanza",
-        "t": "Conto deposito o conto corrente",
-        "d": "Confronta il rendimento netto dopo imposta sugli interessi e bollo, anche dividendo la giacenza tra i due conti.",
+        "t": "Dove metto la liquidità",
+        "d": "Conto corrente, conto deposito, BOT e BTP o fondo monetario: rendimento netto dopo imposta, bollo e inflazione, con promozioni e svincolo.",
         "tags": [
             "Finanza",
-            "Conti"
+            "Risparmio"
         ],
         "y": 2026,
         "codice": "CD CC",
@@ -29,6 +29,21 @@
         "url": "busta-paga/busta-paga.html",
         "img": "busta-paga/img/cover_verticale.svg",
         "colore": "#2b79b0"
+    },
+    {
+        "id": "aumento",
+        "categoria": "imposte",
+        "t": "Aumento di stipendio: quanto resta",
+        "d": "Di un aumento lordo quanto arriva in tasca, voce per voce, e a quali stipendi il netto scende invece di salire.",
+        "tags": [
+            "Lavoro",
+            "Imposte"
+        ],
+        "y": 2026,
+        "codice": "Aumento",
+        "url": "aumento/aumento.html",
+        "img": "aumento/img/cover_verticale.svg",
+        "colore": "#e07b39"
     },
     {
         "id": "fondo-pensione",
@@ -59,5 +74,20 @@
         "url": "fondo-vs-investimento/fondo-vs-investimento.html",
         "img": "fondo-vs-investimento/img/cover_verticale.svg",
         "colore": "#8a4a7e"
+    },
+    {
+        "id": "tfr",
+        "categoria": "finanza",
+        "t": "TFR in azienda o nel fondo",
+        "d": "Lo stesso TFR lasciato in azienda o versato nel fondo pensione: netto finale, scenari e rendimento di pareggio.",
+        "tags": [
+            "Previdenza",
+            "Lavoro"
+        ],
+        "y": 2026,
+        "codice": "TFR",
+        "url": "tfr/tfr.html",
+        "img": "tfr/img/cover_verticale.svg",
+        "colore": "#1f6f78"
     }
 ]

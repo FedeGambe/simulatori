@@ -29,7 +29,7 @@
   var COMUNE_PREDEFINITO = "F257";
   var etichette = {};    // "MODENA (MO)" -> codice catastale
   var ultimo = null, ultimiDati = null;     // ultimo risultato valido (e i suoi dati), per ridisegnare i grafici se cambia la larghezza
-  var L = 64, R = 16, T = 14, B = 34, W = 800, H = 320;   // misure del grafico (W segue la larghezza della pagina)
+  var L = 64, R = 16, T = 14, B = 46, W = 800, H = 320;   // misure del grafico (W segue la larghezza della pagina)
 
   function etichetta(c) { return c.nome + " (" + c.pr + ")"; }
   function valoreRadio(nome) { return document.querySelector('input[name="' + nome + '"]:checked').value; }
@@ -164,7 +164,7 @@
     }
     var salto = anni > 40 ? 10 : anni > 15 ? 5 : anni > 6 ? 2 : 1;
     for (var a = Math.ceil(e0 / salto) * salto; a <= e0 + anni; a += salto) {
-      html += '<text x="' + X(a) + '" y="' + (H - 12) + '" text-anchor="middle">' + a + "</text>";
+      html += '<text x="' + X(a) + '" y="' + (H - 26) + '" text-anchor="middle">' + a + "</text>";
     }
     // pile: ogni voce va da sotto (somma delle precedenti) a sopra
     var sotto = p.map(function () { return 0; }), cimaPila;
@@ -180,7 +180,7 @@
       '<polyline points="' + linea(function (k) { return p[k].montante; }).join(" ") + '" fill="none" stroke="var(--verde)" stroke-width="3.5" stroke-linejoin="round"/>' +
       '<line id="cur-l" y1="' + T + '" y2="' + (H - B) + '" stroke="var(--ink)" stroke-width="1"/>' +
       '<circle id="cur-m" r="5" fill="var(--verde)" stroke="var(--ink)" stroke-width="2"/>' +
-      '<text x="' + (W - R) + '" y="' + (H - 1) + '" text-anchor="end">età</text></svg>';
+      '<text x="' + (W - R) + '" y="' + (H - 6) + '" text-anchor="end">età</text></svg>';
     $("grafico").innerHTML = html;
     $("legenda-grafico").innerHTML = voci.map(function (vc) { return '<span><i style="background:' + vc[2] + ";opacity:" + vc[3] + '"></i>' + vc[1] + "</span>"; }).join("") +
       '<span><i style="background:var(--verde);opacity:.35"></i>Rendimenti netti</span><span><i style="background:var(--verde);height:4px;vertical-align:3px"></i>Valore del fondo</span>';
@@ -293,7 +293,7 @@
     }
     var sx = passo(fine);
     for (var a = 0; a <= fine + 1; a += sx) {
-      html += '<text x="' + X(a) + '" y="' + (H - 12) + '" text-anchor="middle">' + breve(a) + "</text>";
+      html += '<text x="' + X(a) + '" y="' + (H - 26) + '" text-anchor="middle">' + breve(a) + "</text>";
     }
     html += '<line x1="' + X(soglia) + '" x2="' + X(soglia) + '" y1="' + T + '" y2="' + (H - B) + '" stroke="var(--ink-3)" stroke-width="1.5" stroke-dasharray="4 4"/>' +
       '<text x="' + (X(soglia) + (X(soglia) > W * 0.65 ? -6 : 6)) + '" y="' + (T + 12) + '" text-anchor="' + (X(soglia) > W * 0.65 ? "end" : "start") + '" style="fill:var(--ink-2)">limite ' + eur.format(soglia) + "</text>" +
@@ -312,7 +312,7 @@
     html += '<line id="cv-l" y1="' + T + '" y2="' + (H - B) + '" stroke="var(--ink)" stroke-width="1"/>' +
       (perc ? "" : '<circle id="cv-v" r="5" fill="var(--rosso)" stroke="var(--ink)" stroke-width="2"/>') +
       '<circle id="cv-i" r="5" fill="var(--verde)" stroke="var(--ink)" stroke-width="2"/><circle id="cv-c" r="5" fill="' + (perc ? "var(--teal)" : "var(--bg)") + '" stroke="var(--ink)" stroke-width="2"/>' +
-      '<text x="' + (W - R) + '" y="' + (H - 1) + '" text-anchor="end">tuo versamento annuo</text></svg>';
+      '<text x="' + (W - R) + '" y="' + (H - 6) + '" text-anchor="end">tuo versamento annuo</text></svg>';
     $("grafico-conviene").innerHTML = html;
     $("legenda-conviene").innerHTML = (perc ?
       '<span><i style="background:var(--verde)"></i>Quanto ti torna in media su quello che versi</span><span><i style="background:var(--teal)"></i>Quanto ti torna su ogni euro in più</span>' :
@@ -448,6 +448,7 @@
     $("kpi").textContent = eur.format(r.nettoFinale);
     $("kpi-sub").textContent = "netto a " + v.pens + " anni · pari a " + eur.format(r.nettoFinaleReale) + " di oggi";
     $("kpi-mesi").textContent = "Totale accumulato " + eur.format(r.montante) + ", meno " + eur.format(r.imposta) + " di tassa sulla prestazione.";
+    $("uscita").innerHTML = "<b>Non arriva tutto insieme.</b> Alla pensione puoi avere subito in capitale, di norma, al massimo il 50%: circa " + eur.format(r.capitale) + ". Il resto (" + eur.format(r.nettoFinale - r.capitale) + ") arriva come rendita o a rate. Tutto in capitale solo se il fondo è piccolo: quando la rendita calcolata sul 70% del montante è sotto la metà dell'assegno sociale.";
     $("rend").textContent = "Stima su ipotesi di rendimento, costi e inflazione costanti: non è una previsione.";
     ultimo = r; ultimiDati = v;
     $("opzioni").innerHTML = schede(r);

@@ -10,7 +10,7 @@ const fondoCfg = JSON.parse(readFileSync(join(import.meta.dirname, "../../Fondo 
 // sul solo guadagno a fine periodo, più il bollo annuo sul conto titoli).
 // p: { eta, pensione, ral, comune, versaFondo, versaLibero (€ all'anno, costanti), datore (% della RAL), rendFondo, costiFondo, statoFondo,
 //      rendLibero, costiLibero, statoLibero, inflazione, crescita } (rendimenti, costi, stato, inflazione, crescita in %)
-// semplificazioni: importi costanti in euro; il contributo del datore c'è solo se versi nel fondo almeno minimoDatore% della RAL (RAL di oggi); niente TFR (è tuo comunque).
+// semplificazioni: importi costanti in euro; il contributo del datore c'è solo se versi nel fondo almeno p.minimoDatore% della RAL (RAL di oggi; se manca, quello di config); niente TFR (è tuo comunque).
 // costo di tasca = tutto quello che versi: l'IRPEF recuperata si reinveste fuori dal fondo, quindi sta nel netto e non si toglie anche dal costo
 // extra: array facoltativo, un importo per anno in più (l'IRPEF recuperata nel fondo, reinvestita fuori): entra nel valore e nella base della tassa, non in versati
 export function simulaLibero({ eta, anni, versamento, rendimento, costi, titoliStato, extra = [] }, cfg = config, fiscale = fondoCfg) {
@@ -28,8 +28,8 @@ export function simulaLibero({ eta, anni, versamento, rendimento, costi, titoliS
     return { punti, tassa, netto: punti[anni].netto, versati: versamento * anni };
 }
 
-// il datore versa il suo contributo solo se metti nel fondo almeno il minimo (% della RAL, oggi 0,5%: soglia tipica dei fondi di categoria)
-export const datoreDi = (p, w, cfg = config) => (w > 0 && w >= p.ral * cfg.minimoDatore / 100 - 1e-9 ? p.datore : 0);
+// il datore versa il suo contributo solo se metti nel fondo almeno il minimo (% della RAL: dipende dal contratto collettivo, predefinito in config)
+export const datoreDi = (p, w, cfg = config) => (w > 0 && w >= p.ral * (p.minimoDatore ?? cfg.minimoDatore) / 100 - 1e-9 ? p.datore : 0);
 
 function fondoCon(p, w) {
     return simulaFondo({
@@ -135,6 +135,16 @@ export function curvaBilanciamento(p, passi = 10) {
     return out;
 }
 
+// suddivisione migliore se l'investimento fuori dal fondo rende di più o di meno di quanto ipotizzato (scarti in punti l'anno)
+export function scenari(p, scarti = [-2, 0, 2], passi = 20) {
+    return scarti.map((scarto) => {
+        const rendLibero = p.rendLibero + scarto;
+        const curva = curvaBilanciamento({ ...p, rendLibero }, passi);
+        const migliore = curva.reduce((a, c) => (c.netto > a.netto ? c : a));
+        return { scarto, rendLibero, migliore, tuttoFondo: curva.at(-1).netto, tuttoLibero: curva[0].netto };
+    });
+}
+
 // prove: si eseguono solo lanciando direttamente `node utils/confronto_function.js`
 if (import.meta.main) {
     const base = {
@@ -159,6 +169,10 @@ if (import.meta.main) {
     console.assert(Math.abs(solo.netto - solo.tuttoLibero.netto) < 0.01 && solo.risparmioIrpef === 0, "libero puro");
     // il datore non versa se nel fondo metti meno dello 0,5% della RAL (150 € l'anno su 30.000 €)
     console.assert(datoreDi(base, 149) === 0 && datoreDi(base, 150) === 2 && datoreDi(base, 0) === 0, "minimo per il datore");
+    console.assert(datoreDi({ ...base, minimoDatore: 1 }, 299) === 0 && datoreDi({ ...base, minimoDatore: 1 }, 300) === 2, "minimo scelto dall'utente");
+    // più rende fuori, meno conviene mettere nel fondo
+    const sc = scenari({ ...base, versaFondo: 2400, rendLibero: 6, statoLibero: 0 });
+    console.assert(sc[0].migliore.quota >= sc[1].migliore.quota && sc[1].migliore.quota >= sc[2].migliore.quota && sc[0].migliore.quota > sc[2].migliore.quota, "scenari", sc.map((x) => x.migliore.quota));
     // datore in %: 2% di 30.000 = 600 € il primo anno
     console.assert(Math.abs(r.fondo.righe[0].datore - 600) < 0.01, "datore in percentuale");
     // rendimento zero, niente bollo né costi: l'investimento libero restituisce i contanti

@@ -8,7 +8,7 @@
         "Dashboard"
     ],
     "y": 2026,
-    "live": "/simulatori/",
+    "live": "https://simulatori.federicogamberini.it/",
     "img": "img/cover_verticale.svg",
     "colore": "#b3261e",
     "codice": false

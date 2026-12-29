@@ -2,7 +2,7 @@
 (function () {
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
-  var eur = new Intl.NumberFormat("it-IT", {style: "currency", currency: "EUR"});
+  var eur = new Intl.NumberFormat("it-IT", {style: "currency", currency: "EUR", useGrouping: "always"});
   var pct = new Intl.NumberFormat("it-IT", {minimumFractionDigits: 1, maximumFractionDigits: 1});
   var num = new Intl.NumberFormat("it-IT");
   var pct3 = new Intl.NumberFormat("it-IT", {maximumFractionDigits: 3});
@@ -36,6 +36,16 @@
   function mostraInterruttori() {
     INTERRUTTORI.forEach(function (id) { $(id).setAttribute("aria-pressed", stato[id]); });
     $("blocco-ass").hidden = !stato.ass;
+    mostraAnno();
+  }
+
+  // l'anno scelto cambia etichette e date ammesse per l'assunzione
+  function mostraAnno() {
+    var a = valoreRadio("anno"), d = $("dataass");
+    [].forEach.call(document.querySelectorAll("[data-anno]"), function (x) { x.textContent = a; });
+    d.min = a + "-01-01"; d.max = a + "-12-31";
+    if (/^\d{4}-\d\d-\d\d$/.test(d.value)) d.value = a + d.value.slice(4);
+    $("anno-aiuto").hidden = a !== String(Busta.provvisorio.anno);
   }
 
   // "1500;200,50" -> 1700,5 (formati: Busta.leggiNumero); NaN se qualcosa non è un numero
@@ -137,10 +147,10 @@
     $("comune-e").hidden = !!codice;
     $("comune-e").textContent = codice ? "" : "Scegli un comune dall'elenco.";
     if (!codice) ok = false; else v.comune = codice;
-    var data = $("dataass").value, badD = stato.ass && !/^2026-\d\d-\d\d$/.test(data);
+    var data = $("dataass").value, badD = stato.ass && (data.slice(0, 4) !== valoreRadio("anno") || !/^\d{4}-\d\d-\d\d$/.test(data));
     $("dataass").setAttribute("aria-invalid", badD);
     $("dataass-e").hidden = !badD;
-    $("dataass-e").textContent = badD ? "Inserisci una data del 2026." : "";
+    $("dataass-e").textContent = badD ? "Inserisci una data del " + valoreRadio("anno") + "." : "";
     if (badD) ok = false; else if (stato.ass) v.assunzione = data;
     v.quota = Number(valoreRadio("quota"));
     v.fondo = $("fondo").value;
@@ -167,7 +177,7 @@
   function subPrev(r) { return sub(r.versamenti.previdenza, versUi, r, "della retribuzione"); }
 
   function parziale(r) { return r.pagamenti < r.mensilita; }   // assunto nel corso dell'anno
-  function nomeLordo(r) { return parziale(r) ? "Lordo 2026" : "RAL"; }
+  function nomeLordo(r) { return parziale(r) ? "Lordo " + valoreRadio("anno") : "RAL"; }
 
   // cascata: parte dalla RAL, toglie o aggiunge ogni voce, arriva al netto
   function cascata(r) {
@@ -266,7 +276,7 @@
     var extra = righe.filter(function (x) { return x.aggiuntiva; });
     var nota = "Detrazioni (lavoro, L. 207/24, familiari) e addizionali si applicano ai mesi ordinari: " +
       (extra.length ? "la " + extra.map(function (x) { return x.nome.replace(" mensilità", ""); }).join(" e la ") + " pagano l'IRPEF piena. " : "") +
-      (parziale(r) ? "Assunto nel 2026: le addizionali (" + eur.format(r.addizionali.regionale + r.addizionali.comunale) + ") non sono in queste buste, si trattengono dall'anno prossimo; il netto annuo le toglie già." :
+      (parziale(r) ? "Assunto nel " + valoreRadio("anno") + ": le addizionali (" + eur.format(r.addizionali.regionale + r.addizionali.comunale) + ") non sono in queste buste, si trattengono dall'anno prossimo; il netto annuo le toglie già." :
         "Addizionali in 11 rate da gennaio (acconto comunale in 9 rate da marzo), quindi a dicembre non ci sono.");
     if (Math.abs(r.mesi.conguaglio) >= 1) nota += " A dicembre c'è un conguaglio IRPEF di " + eur.format(r.mesi.conguaglio) + ": le detrazioni superano l'imposta di un mese.";
     return '<div class="scorri"><table class="tabella larga"><thead><tr><th>Mensilità</th>' + colonne.map(function (c) { return '<th title="' + c[2] + '">' + c[1] + "</th>"; }).join("") + '<th>Netto</th></tr></thead><tbody>' +
@@ -369,13 +379,13 @@
     for (var j = Math.ceil(da / sx - 1e-6); j * sx <= a; j++) html += '<text x="' + X(j * sx) + '" y="' + (H - B + 18) + '" text-anchor="middle">' + cifra(j * sx) + "</text>";
     var base = Y(Math.max(basso, Math.min(0, alto)));
     html += '<polygon points="' + X(da) + "," + base + " " + linea + " " + X(a) + "," + base + '" fill="' + colore + '" opacity=".14"/>' +
-      (costo ? "" : '<text x="' + (L - 8) + '" y="' + (T - 12) + '" text-anchor="end" style="fill:var(--ink)">recuperi</text><text x="' + (W - R + 8) + '" y="' + (T - 12) + '" style="fill:var(--ink)">versi</text>') +
+      (costo ? "" : '<text x="0" y="' + (T - 12) + '" style="fill:var(--ink)">recuperi</text><text x="' + (W - R + 8) + '" y="' + (T - 12) + '" style="fill:var(--ink)">versi</text>') +
       '<line class="g-v" x1="' + X(da) + '" y1="' + Y(da / k) + '" x2="' + X(a) + '" y2="' + Y(a / k) + '" stroke="var(--ink-3)" stroke-width="2" stroke-dasharray="6 4"/>' +
       '<polyline points="' + linea + '" fill="none" stroke="' + colore + '" stroke-width="2" stroke-linejoin="round"/>';
     if (spazio > da && spazio < a) {
       var aSinistra = X(spazio) > W / 2;
       html += '<line x1="' + X(spazio) + '" x2="' + X(spazio) + '" y1="' + T + '" y2="' + (H - B) + '" stroke="var(--ink-3)" stroke-dasharray="2 4"/>' +
-        '<text x="' + (X(spazio) + (aSinistra ? -6 : 6)) + '" y="' + (T - 7) + '" text-anchor="' + (aSinistra ? "end" : "start") + '">limite deducibile ' + num.format(Math.round(spazio)) + " €</text>";
+        '<text x="' + (X(spazio) + (aSinistra ? -6 : 6)) + '" y="' + (T - 7) + '" text-anchor="' + (aSinistra ? "end" : "start") + '">' + (W < 420 ? "limite " : "limite deducibile ") + num.format(Math.round(spazio)) + " €</text>";
     }
     el.innerHTML = html + '<rect class="g-z" y="' + T + '" height="' + (H - T - B) + '" width="0" fill="var(--ink)" opacity=".12"/>' +
       '<line class="g-l" y1="' + (T - 22) + '" y2="' + (H - B) + '" stroke="var(--ink)"/><circle class="g-p" r="5" fill="' + colore + '" stroke="var(--surface)" stroke-width="2"/><text class="g-t" y="14"></text>' +
@@ -449,6 +459,7 @@
     var r, opz;
     try {
       r = Busta.calcolaNetto(v.ral, opz = {
+        anno: Number(valoreRadio("anno")),
         mensilita: v.mensilita,
         tempoDeterminato: stato.td,
         apprendista: stato.app,
@@ -478,16 +489,16 @@
       (v.fondo !== "nessuno" ? " · " + $("fondo").selectedOptions[0].text.split(",")[0] : "");
     var dal = v.assunzione ? " · assunto dal " + v.assunzione.split("-").reverse().join("/") : "";
     $("riepilogo").textContent += dal;
-    $("delta").textContent = "RAL " + eur.format(v.ral) + " su " + v.mensilita + " mensilità" + dal;
+    $("delta").textContent = "RAL " + eur.format(v.ral) + " su " + v.mensilita + " mensilità" + dal + (opz.anno === Busta.provvisorio.anno ? " · regole " + opz.anno + " provvisorie" : "");
     $("kpi").textContent = eur.format(r.nettoMensile);
-    $("kpi-sub").textContent = "in media al mese · " + eur.format(r.nettoAnnuo) + (parziale(r) ? " nel 2026" : " all'anno");
+    $("kpi-sub").textContent = "in media al mese · " + eur.format(r.nettoAnnuo) + (parziale(r) ? " nel " + valoreRadio("anno") : " all'anno");
     var ord = r.mesi.righe.filter(function (x) { return !x.aggiuntiva; }), extra = r.mesi.righe.filter(function (x) { return x.aggiuntiva; });
     $("kpi-mesi").textContent = extra.length ?
       "Mese ordinario " + eur.format(ord[Math.min(2, ord.length - 1)].netto) + " · " + extra.map(function (x) { return x.nome.replace(" mensilità", "") + " " + eur.format(x.netto); }).join(" · ") : "";
     $("opzioni").innerHTML = opzioni(r);
     $("mesi").innerHTML = mesi(r);
     $("rend").textContent = "Stima su base annua: in busta il singolo mese può differire di qualche euro.";
-    $("sottotitolo-cascata").textContent = (parziale(r) ? "Dal lordo del 2026" : "Dalla RAL") + ", voce per voce, fino al netto annuo.";
+    $("sottotitolo-cascata").textContent = (parziale(r) ? "Dal lordo del " + valoreRadio("anno") : "Dalla RAL") + ", voce per voce, fino al netto annuo.";
     $("cascata").innerHTML = cascata(r);
     $("tabella").innerHTML = tabella(r);
     $("mob-p").textContent = eur.format(r.nettoMensile);
@@ -500,6 +511,7 @@
       UNITA.forEach(function (k) { if ($(k + "-u").value !== "p") p.set(k + "u", "e"); });
       if (valoreRadio("modo") === "mensile") { p.set("modo", "mensile"); p.set("mens", $("mens").value); }
       if (vociDaPagina().length) p.set("voci", JSON.stringify(vociDaPagina()));
+      if (opz.anno !== Busta.anno) p.set("anno", opz.anno);
       if (v.mensilita !== 14) p.set("mensilita", v.mensilita);
       if (v.quota !== 1) p.set("quota", v.quota);
       if (v.fondo !== "nessuno") p.set("fondo", v.fondo);
@@ -535,6 +547,7 @@
     $("dati").open = true;
     impostaRadio("modo", "ral");
     INTERRUTTORI.forEach(function (k) { stato[k] = false; });
+    impostaRadio("anno", Busta.anno);
     impostaRadio("mensilita", 14);
     impostaRadio("quota", 1);
     $("fondo").value = "nessuno";
@@ -554,7 +567,7 @@
   $("zoom-meno").addEventListener("click", function () { scalaZoom(2); });
   $("zoom-tutto").addEventListener("click", function () { zoom = null; focus(); });
   addEventListener("resize", focus);
-  $("profilo").addEventListener("input", function (e) { if (e.target.id === "comune") suggerisci(); aggiorna(); });
+  $("profilo").addEventListener("input", function (e) { if (e.target.id === "comune") suggerisci(); if (e.target.name === "anno") mostraAnno(); aggiorna(); });
   $("profilo").addEventListener("submit", function (e) { e.preventDefault(); invia(); });
   INTERRUTTORI.forEach(function (id) {
     $(id).addEventListener("click", function () { stato[id] = !stato[id]; mostraInterruttori(); aggiorna(); });
@@ -595,7 +608,7 @@
       else if (k === "plu" || k === "pdu") $(k.slice(0, 2) + "-u").value = val === "e" ? "e" : "p";
       else if (k === "voci") JSON.parse(val).forEach(function (x) { aggiungiVoce(x[0], x[1], x[2]); });
       else if (INTERRUTTORI.indexOf(k) >= 0) stato[k] = val === "1";
-      else if (k === "mensilita" || k === "quota" || k === "modo") impostaRadio(k, val);
+      else if (k === "anno" && val === String(Busta.provvisorio.anno) || k === "mensilita" || k === "quota" || k === "modo") impostaRadio(k, val);
       else if (k === "fondo" && $("fondo").querySelector('option[value="' + val + '"]')) $("fondo").value = val;
       else if (k === "comune") impostaComune(val);
     });

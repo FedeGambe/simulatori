@@ -1,0 +1,13 @@
+{
+  "anno": 2026,
+  "rivalutazione": {
+    "fissa": 0.015,
+    "quotaInflazione": 0.75,
+    "imposta": 0.17,
+    "fonte": "Art. 2120 c.c.: 1,5% fisso più il 75% dell'inflazione ISTAT sul TFR maturato l'anno prima; imposta sostitutiva del 17% sulla rivalutazione"
+  },
+  "uscita": {
+    "anniMedia": 5,
+    "fonte": "Tassazione separata (artt. 17 e 19 TUIR): sul TFR, senza le rivalutazioni già tassate, l'aliquota media IRPEF degli ultimi 5 anni. Le quote e l'aliquota della prestazione del fondo sono in Fondo Pensione/config/fondo.json"
+  }
+}

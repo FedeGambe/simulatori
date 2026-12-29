@@ -96,7 +96,7 @@ function calcolaMesi({ ral, mensilita, irpef, addizionali, nettoAnnuo }, tratten
 // dalla RAL al netto annuo e mensile.
 // opzioni: mensilita (12/13/14), fondo, apprendista, massimale, altreVoci, deduzioni (importi mensili),
 //   assunzione ("AAAA-MM-GG", se assunto nell'anno: ral resta quella piena, i risultati sono quelli dell'anno),
-//   giorni, tempoDeterminato, familiari ({ coniuge, figli21, ... }), comune / regione (addizionali)
+//   anno (2027 = scaglioni provvisori), giorni, tempoDeterminato, familiari ({ coniuge, figli21, ... }), comune / regione (addizionali)
 // semplificazioni: TFR e assegno unico esclusi; `mesi` ripartisce il netto sui singoli pagamenti (stima, il totale annuo è quello esatto)
 export function calcolaNetto(ral, { mensilita = 14, ...opzioni } = {}) {
     const fiscale = calcolaImponibileFiscale(ral / mensilita, { ...opzioni, mensilita });

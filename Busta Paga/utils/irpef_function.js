@@ -120,8 +120,9 @@ export function calcolaDetrazioniFamiliari(reddito, { coniuge = false, figli21 =
     return totale * quota;
 }
 
+// anno: quello di `provvisorio` in irpef.json usa gli scaglioni non ancora definitivi, ogni altro valore quelli in vigore
 export function calcolaIrpef(reddito, opzioni = {}) {
-    const lorda = calcolaIrpefLorda(reddito);
+    const lorda = calcolaIrpefLorda(reddito, opzioni.anno === irpef.provvisorio.anno ? irpef.provvisorio.fasce : irpef.scaglioni.fasce);
     const detrazioni = calcolaDetrazioni(reddito, opzioni);
     const { giorni = 365 } = opzioni;
     // l'ulteriore detrazione è rapportata ai giorni di lavoro
@@ -166,6 +167,10 @@ if (import.meta.main) {
 
     // maggiorazione intera anche con metà anno
     console.assert(Math.abs(calcolaDetrazioni(30000, { giorni: 182.5 }) - (calcolaDetrazioni(30000) - 65) / 2 - 65) < 0.01, "65 euro interi");
+
+    // 2027 provvisorio: fino a 50.000 non cambia nulla, da 55.000 in su 500 euro in meno
+    console.assert(calcolaIrpef(50000, { anno: 2027 }).lorda === calcolaIrpef(50000).lorda, "2027 fino a 50.000");
+    console.assert([55000, 90000].every((x) => arrotonda(calcolaIrpef(x).lorda - calcolaIrpef(x, { anno: 2027 }).lorda) === 500), "2027 da 55.000");
 
     const trattamento = (reddito, opzioni) => calcolaIrpef(reddito, opzioni).trattamentoIntegrativo;
     console.assert(trattamento(8000) === 0, "TI: IRPEF lorda 1.840 sotto 1.880");

@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TFR in azienda o nel fondo</title>
+
+<link rel="stylesheet" href="../font/font.css">
+<link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+<meta name="description" content="Lo stesso TFR lasciato in azienda o versato nel fondo pensione: rivalutazione, rendimenti, tasse finali e rendimento di pareggio.">
+<link rel="stylesheet" href="../stile.css?v=3">
+<style>
+/* colori della cover */
+:root{--bg:#f8fafb; --surface-2:#eaf1f3; --line:#d9e4e7; --track:#e2ebee; --blu:#1f6f78; --blu-ink:#14525a; --blu-soft:#e0f0f1; --marchio:#1f6f78; --cat1:#1f8a94; --cat2:#d0612f; --cat4:#8a979b}
+:root[data-theme="dark"]{--bg:#0c1416; --surface:#121d20; --surface-2:#1a292d; --line:#25383d; --track:#203136; --blu:#63bcc6; --blu-ink:#8dd3da; --blu-soft:#12292d; --marchio:#63bcc6; --cat1:#63bcc6; --cat2:#f0905a; --cat4:#8fa0a5}
+.passo,.gtitolo .passo{background:#63bcc6 !important; color:#0c2a2e !important}
+.tabella.testi td:nth-child(n+2){text-align:left; font-family:var(--f-body); white-space:normal; min-width:180px} .tabella.testi th:nth-child(n+2){text-align:left}
+</style>
+<script>try{document.documentElement.dataset.theme=localStorage.theme||"light"}catch{document.documentElement.dataset.theme="light"}</script>
+<link rel="stylesheet" href="../poster.css?v=7">
+<link rel="stylesheet" href="../testata.css?v=6">
+<style>:root{--fondo:var(--c-tfr); --testo:#fff}</style>
+</head>
+<body>
+<header class="testata-sim">
+  <a class="marchio" href="../">Simulatori</a>
+  <a class="comando" href="https://www.federicogamberini.it/">federicogamberini.it<span aria-hidden="true">&nbsp;↗</span></a>
+  <button class="comando" id="tema" type="button" aria-label="Tema scuro" aria-pressed="false">
+    <svg class="luna" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1Z"/></svg>
+    <svg class="sole" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>
+  </button>
+</header>
+<div class="pagina">
+  <header class="apertura">
+  <div class="testata">
+    <p class="occhiello">Stesso TFR, due strade, 2026</p>
+    <h1>TFR in azienda o nel <em>fondo</em>?</h1>
+  </div>
+  <p class="intro">Il TFR è tuo in ogni caso: in azienda si rivaluta con una formula fissata per legge, nel fondo pensione segue i mercati ma alla fine paga meno tasse. Il simulatore confronta il netto delle due strade.</p>
+  <ul class="dati-modello"><li>Rivalutazione in azienda <b>1,5% + 75% inflazione</b></li><li>Tassa finale in azienda <b>aliquota media IRPEF</b></li><li>Tassa finale nel fondo <b>15% → 9%</b></li></ul>
+  </header>
+
+
+  <details class="scheda dati capitolo" id="dati" data-titolo="Dati" open>
+  <summary><h2>Inserisci i dati</h2><span class="riepilogo" id="riepilogo"></span><button type="button" class="ripristina ripr-s">Ripristina</button></summary>
+  <form id="profilo" novalidate>
+    <fieldset class="unica" aria-label="Dati">
+    <div class="controlli libero">
+
+      <div class="gruppo"><h2 class="gtitolo"><span class="passo">1</span>Chi sei</h2><div class="campi">
+        <div class="coppia">
+          <div class="campo"><label class="etichetta" for="eta">Età oggi</label>
+            <div class="con-unita corto"><input type="number" id="eta" name="eta" inputmode="decimal" step="1" aria-describedby="eta-e"><span class="unita">anni</span></div>
+            <p class="errore-campo" id="eta-e" role="alert" hidden></p></div>
+          <div class="campo"><label class="etichetta" for="pens">Età di pensionamento</label>
+            <div class="con-unita corto"><input type="number" id="pens" name="pens" inputmode="decimal" step="1" aria-describedby="pens-e"><span class="unita">anni</span></div>
+            <p class="errore-campo" id="pens-e" role="alert" hidden></p></div>
+          <div class="campo"><label class="etichetta" for="ral">Retribuzione annua lorda (RAL)</label>
+            <div class="con-unita corto"><input type="number" id="ral" name="ral" inputmode="decimal" step="500" aria-describedby="ral-e"><span class="unita">€</span></div>
+            <p class="errore-campo" id="ral-e" role="alert" hidden></p></div>
+          <div class="campo"><label class="etichetta" for="a0">Anni già iscritto a un fondo</label>
+            <div class="con-unita corto"><input type="number" id="a0" name="a0" inputmode="decimal" step="1" aria-describedby="a0-e"><span class="unita">anni</span></div>
+            <p class="errore-campo" id="a0-e" role="alert" hidden></p></div>
+        </div>
+        <p class="aiuto">Conta solo il TFR che matura da oggi in poi. Gli anni di iscrizione abbassano la tassa finale del fondo.</p>
+      </div></div>
+
+      <div class="gruppo"><h2 class="gtitolo"><span class="passo">2</span>Ipotesi</h2><div class="campi">
+        <div class="coppia">
+          <div class="campo"><label class="etichetta" for="rg">Rendimento lordo del fondo</label>
+            <div class="con-unita corto"><input type="number" id="rg" name="rg" inputmode="decimal" step="0.1" aria-describedby="rg-e"><span class="unita">% anno</span></div>
+            <p class="errore-campo" id="rg-e" role="alert" hidden></p></div>
+          <div class="campo"><label class="etichetta" for="ct">Costi del fondo (ISC)</label>
+            <div class="con-unita corto"><input type="number" id="ct" name="ct" inputmode="decimal" step="0.1" aria-describedby="ct-e"><span class="unita">% anno</span></div>
+            <p class="errore-campo" id="ct-e" role="alert" hidden></p></div>
+          <div class="campo"><label class="etichetta" for="ts">Quota in titoli di Stato</label>
+            <div class="con-unita corto"><input type="number" id="ts" name="ts" inputmode="decimal" step="5" aria-describedby="ts-e"><span class="unita">%</span></div>
+            <p class="errore-campo" id="ts-e" role="alert" hidden></p></div>
+          <div class="campo"><label class="etichetta" for="inf">Inflazione</label>
+            <div class="con-unita corto"><input type="number" id="inf" name="inf" inputmode="decimal" step="0.1" aria-describedby="inf-e"><span class="unita">% anno</span></div>
+            <p class="errore-campo" id="inf-e" role="alert" hidden></p></div>
+          <div class="campo"><label class="etichetta" for="cr">Crescita della retribuzione</label>
+            <div class="con-unita corto"><input type="number" id="cr" name="cr" inputmode="decimal" step="0.1" aria-describedby="cr-e"><span class="unita">% anno</span></div>
+            <p class="errore-campo" id="cr-e" role="alert" hidden></p></div>
+        </div>
+        <p class="aiuto">Sono ipotesi, non previsioni. L'inflazione conta due volte: rivaluta il TFR in azienda e riduce il valore di entrambi.</p>
+      </div></div>
+
+    </div>
+    </fieldset>
+    <div class="azioni-form"><button type="button" class="ripristina">Ripristina</button><button type="submit" class="invia">Confronta</button></div>
+  </form>
+  </details>
+
+  <div id="esito" hidden>
+  <section class="scheda risultato riga-sotto capitolo" id="risultato" data-titolo="Quale conviene">
+    <h2>Quale conviene</h2>
+    <p class="delta" id="delta"></p>
+    <div id="avviso"></div>
+    <div id="blocco-risultato" aria-live="polite">
+      <p class="kpi num" id="kpi">–</p>
+      <p class="kpi-sub" id="kpi-sub"></p>
+      <p class="kpi-mesi" id="kpi-mesi"></p>
+      <ul class="opzioni" id="opzioni"></ul>
+    </div>
+  </section>
+
+  <section class="scheda riga-sotto capitolo" data-titolo="Come cresce">
+    <h2>Come cresce il TFR</h2>
+    <p class="sottotitolo">Valore netto anno per anno, dopo la tassa finale di ciascuna strada.</p>
+    <div class="grafico" id="grafico"></div>
+    <p class="legenda" id="grafico-legenda"></p>
+    <p class="grafico-info" id="grafico-info" aria-live="polite"></p>
+  </section>
+
+  <section class="scheda riga-sotto capitolo" data-titolo="Scenari">
+    <h2>Se il fondo rende di più o di meno</h2>
+    <p class="sottotitolo">Il TFR in azienda ha una rivalutazione certa, il fondo no: ecco quanto cambia il confronto.</p>
+    <div id="scenari"></div>
+  </section>
+
+  <section class="scheda riga-sotto capitolo" data-titolo="Differenze">
+    <h2>Non contano solo i numeri</h2>
+    <div class="scorri"><table class="tabella testi"><thead><tr><th scope="col"></th><th scope="col">In azienda</th><th scope="col">Nel fondo</th></tr></thead><tbody>
+      <tr><td>Rischio</td><td>Nessun rischio di mercato</td><td>Può scendere, dipende dal comparto</td></tr>
+      <tr><td>Quando lo prendi</td><td>Alla fine di ogni rapporto di lavoro</td><td>Alla pensione, o prima solo nei casi previsti</td></tr>
+      <tr><td>Come lo prendi</td><td>Tutto insieme</td><td>Di norma al massimo il 50% in capitale, il resto come rendita o a rate</td></tr>
+      <tr><td>Anticipo</td><td>Fino al 70% dopo 8 anni, per casa o spese sanitarie</td><td>Fino al 75% per casa (dopo 8 anni) o salute, 30% per altri motivi (dopo 8 anni)</td></tr>
+      <tr><td>Contributo del datore</td><td>No</td><td>Sì, se versi anche tu la quota minima del contratto</td></tr>
+      <tr><td>Ripensarci</td><td>Puoi passare al fondo quando vuoi</td><td>Di norma non si torna indietro</td></tr>
+    </tbody></table></div>
+    <details class="metodo"><summary>Come funziona il calcolo</summary>
+      <p><b>TFR maturato:</b> 6,91% della RAL ogni anno, uguale nelle due strade.</p>
+      <p><b>In azienda:</b> il TFR degli anni prima si rivaluta dell'1,5% più il 75% dell'inflazione, meno l'imposta del 17%. Alla fine, sul TFR senza rivalutazioni, si paga l'aliquota media IRPEF degli ultimi 5 anni (tassazione separata, senza addizionali).</p>
+      <p><b>Nel fondo:</b> rendimento meno costi, tassato ogni anno al 20% (12,5% sui titoli di Stato). Alla fine 15% sul TFR versato, che scende di 0,30 punti l'anno dopo il 15° anno di iscrizione, fino al 9%. È lo stesso motore del <a href="../fondo-pensione/fondo-pensione.html">simulatore fondo pensione</a>.</p>
+      <p><b>Limiti:</b> un solo datore fino alla pensione (cambiando lavoro il TFR in azienda ti viene pagato e smette di rivalutarsi), rendimenti e inflazione costanti, scaglioni IRPEF che crescono con l'inflazione, detrazioni sul TFR non considerate. Uscendo dal fondo prima della pensione, in alcuni casi la tassa è del 23%. Il contributo del datore non è nel calcolo: se versi anche una tua quota, il fondo guadagna un vantaggio in più.</p>
+    </details>
+  </section>
+  </div>
+
+<footer class="piede">
+  <div class="colonne">
+    <nav aria-labelledby="piede-imposte">
+      <h2 id="piede-imposte">Imposte</h2>
+      <ul>
+        <li><a href="../busta-paga/busta-paga.html">Busta paga</a></li>
+        <li><a href="../aumento/aumento.html">Aumento di stipendio</a></li>
+        <li><a href="../fondo-pensione/fondo-pensione.html">Fondo pensione</a></li>
+      </ul>
+    </nav>
+    <nav aria-labelledby="piede-finanza">
+      <h2 id="piede-finanza">Finanza</h2>
+      <ul>
+        <li><a href="../cd-cc/cd-cc.html">Dove metto la liquidità</a></li>
+        <li><a href="../fondo-vs-investimento/fondo-vs-investimento.html">Fondo pensione o investimento</a></li>
+        <li><a href="../tfr/tfr.html" aria-current="page">TFR in azienda o nel fondo</a></li>
+      </ul>
+    </nav>
+    <nav aria-labelledby="piede-link">
+      <h2 id="piede-link">Link</h2>
+      <ul>
+        <li><a href="https://www.federicogamberini.it/">federicogamberini.it<span aria-hidden="true">&nbsp;↗</span></a></li>
+        <li><a href="https://progetti.federicogamberini.it/">Altri progetti<span aria-hidden="true">&nbsp;↗</span></a></li>
+        <li><a href="https://github.com/FedeGambe/simulatori">Codice su GitHub<span aria-hidden="true">&nbsp;↗</span></a></li>
+      </ul>
+    </nav>
+  </div>
+  <p>Stima indicativa 2026 su dati normativi pubblici e rendimenti ipotetici: non è consulenza finanziaria o fiscale. Nessun dato lascia il browser.</p>
+  <p>© 2026 Federico Gamberini · <a href="../">Tutti i simulatori</a></p>
+</footer>
+</div>
+
+<script src="../busta-paga/comuni.js?v=2"></script>
+<script src="../busta-paga/script.js?v=8"></script>
+<script src="../fondo-pensione/script.js?v=3"></script>
+<script src="../pagina.js?v=3"></script>
+<script src="script.js?v=1"></script>
+<script src="dashboard.js?v=3"></script>
+<script src="../tema.js?v=3"></script>
+</body>
+</html>

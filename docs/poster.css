@@ -1,0 +1,188 @@
+/* POSTER: aspetto comune delle sei pagine, da caricare per ultimo (dopo stile.css o lo <style> della pagina).
+   Ogni pagina definisce --fondo (colore della copertina) e --testo. Fasce a tutta larghezza ad angoli vivi, pulsanti a pillola, niente card:
+   apertura e risultato sul colore pieno, tutto il resto sul fondo neutro. I colori dei grafici restano quelli della pagina. */
+:root,:root[data-theme]{
+  --barra:0px; --margine:clamp(20px,4.5vw,72px);
+  --bg:#f3f4f4; --surface:#f3f4f4; --surface-2:#e4e7e8; --ink:#16181a; --ink-2:#43484c; --ink-3:#5b6266; --line:#c9ced0; --track:#dde1e2; --ombra:none;
+  --scelto-bg:var(--ink); --scelto-ink:var(--bg);
+  --f-display:"Schibsted Grotesk",system-ui,sans-serif; --f-body:"Instrument Sans",system-ui,sans-serif; --f-data:"JetBrains Mono",ui-monospace,monospace;
+}
+:root[data-theme=dark]{--bg:#121415; --surface:#121415; --surface-2:#212526; --ink:#eef0f0; --ink-2:#c3c8ca; --ink-3:#9aa1a4; --line:#383e41; --track:#282d2f}
+body{font-size:1rem; font-variant-numeric:normal}
+.pagina{max-width:none; padding:0}
+/* titoli e numeri grandi in Schibsted, numeri da leggere in JetBrains Mono, il resto in Instrument Sans */
+h1,h2,h3,legend,.gtitolo,.titolo-sez,.kpi,.opzioni li b,.famiglia summary,.come > summary,.tabella .sez th{font-family:var(--f-display)}
+.campo > legend{font-family:var(--f-body)}
+.dati-modello b,.riga .val,.cf-val,.tabella td{font-family:var(--f-data)}
+.pagina :is(.kpi-sub,.grafico-info,.cf-val small,.tabella td:first-child){font-family:var(--f-body)}
+
+/* apertura */
+.apertura{padding:clamp(36px,5vw,72px) var(--margine) clamp(28px,3.6vw,52px); background:var(--fondo); color:var(--testo)}
+.apertura .testata .occhiello{font-size:1rem; font-weight:600; color:inherit}
+.apertura .testata h1{margin-top:12px; font-size:clamp(2.6rem,7vw,6.4rem); font-weight:900; line-height:.95; letter-spacing:-.04em}
+.apertura .testata h1 em{color:inherit}
+.apertura .intro{ margin:24px 0 0; font-size:1.12rem; line-height:1.5; color:inherit; text-wrap:pretty}
+.apertura .dati-modello{gap:4px 28px; margin-top:24px}
+.apertura .dati-modello li{padding:0; border:0; background:none; font-size:.94rem; color:inherit}
+.apertura .dati-modello b{font-weight:800; color:inherit}
+.pagina:has(:is(#esito,#risultati):not([hidden])) .intro{display:none}
+.pagina:has(:is(#esito,#risultati):not([hidden])) .testata h1{font-size:clamp(2.2rem,4.6vw,4rem)}
+
+/* fasce */
+.scheda,.scheda:hover{padding:clamp(32px,4.4vw,68px) var(--margine); border:0; border-radius:0; box-shadow:none; background:none}
+.pagina #esito > .scheda,.pagina .scheda.riga-sotto,.pagina .come{margin:0}
+.scheda + .scheda,.scheda.come{border-top:1px solid var(--line)}
+.pagina #spiegazione{padding:clamp(32px,4.4vw,68px) var(--margine)}
+.scheda h2,.pagina .dati > summary h2{font-size:clamp(1.6rem,3vw,2.6rem); font-weight:900; line-height:1.05; letter-spacing:-.035em}
+.scheda h3{font-size:1.2rem; font-weight:800; letter-spacing:-.02em}
+.sottotitolo{ margin:12px 0 24px; font-size:1rem; line-height:1.5; color:var(--ink-2)}
+.confronto,.nota,.legenda,.aiuto,.grafico-info,details.metodo,.kpi-mesi{font-size:.92rem}
+.confronto,.nota{ color:var(--ink-2)}
+
+/* dati */
+.pagina .dati{margin:0}
+.dati:not([open]){padding-block:16px}
+.pagina .dati:not([open]) > summary h2{display:none}
+.dati .riepilogo{font-size:1.02rem; font-weight:600; color:var(--ink)}
+.scheda .gtitolo,.scheda .famiglia summary,#dati .titolo-sez{font-size:1.25rem; font-weight:800}
+#dati .passo,#dati .titolo-sez .passo,#dati .titolo-gruppo .passo{display:none}
+:root[data-theme] .come .passo{background:var(--fondo); color:var(--testo)}
+.etichetta,.campo > legend{font-size:.95rem; font-weight:600; color:var(--ink-2)}
+select,input[type=number],input[type=text],input[type=date]{min-height:50px; padding:0 2px; border:0; border-bottom:3px solid var(--ink); border-radius:0; background-color:transparent; font-family:inherit; font-size:1.3rem; font-weight:700; letter-spacing:-.01em}
+input[type=number],input[inputmode=decimal]{font-family:var(--f-data); font-variant-numeric:normal}
+select{font-size:1.05rem}
+option{color:#16181a; background:#fff}
+input[aria-invalid=true]{background:none; border-color:var(--rosso)}
+input:focus-visible,select:focus-visible{outline:3px solid var(--blu); outline-offset:2px}
+.con-unita .unita{right:4px; font-size:.95rem; font-weight:600; color:var(--ink-2)}
+.segmenti{gap:0; flex-wrap:nowrap}
+.segmento{min-width:0}
+.segmento span{min-height:48px; padding:6px 8px; border:2px solid var(--ink); border-radius:0; background:transparent; font-size:.95rem; font-weight:600}
+.segmento + .segmento span{margin-left:-2px}
+.segmento:hover span{border-color:var(--ink); background:var(--surface-2)}
+.segmento input:checked + span{background:var(--ink); border-color:var(--ink); color:var(--bg)}
+.testa .periodo{gap:0}
+.testa .periodo .segmento span,#scala-tab .segmento span,.esempi .segmento span{min-height:44px; padding:6px 18px; border-radius:0; font-size:.95rem}
+.interruttore,.contatore button,.voce button,.zoom button{border:2px solid var(--ink); border-radius:0; background:transparent; font-weight:600}
+.interruttore::before{border-radius:0}
+.interruttore[aria-pressed=true]{background:var(--ink); color:var(--bg); border-color:var(--ink)}
+.interruttore[aria-pressed=true]::before{box-shadow:inset 0 0 0 2px var(--ink)}
+.ipotesi{padding:18px 0; border:0; border-top:1px solid var(--line); border-radius:0}
+.info-box,.costo-box,.gradino{border-left:0; border-radius:0}
+.seg-unita,.seg-unita span{border-radius:0}
+
+/* pulsanti */
+.azioni-form{justify-content:flex-start; margin-top:12px}
+.azioni-form .invia{order:-1}
+.azioni-form button{flex:0 1 auto; min-width:210px; min-height:60px; padding:0 28px; border-radius:0; font-size:1.1rem; font-weight:800}
+.azioni-form .invia{background:var(--fondo); color:var(--testo); border:0}
+.azioni-form .invia:hover{filter:none; background:var(--ink); color:var(--bg)}
+.ripristina,.torna,.pulsante,.scheda-tab,.dati > summary::after,.ipotesi > summary::after{min-height:44px; padding:0 18px; border:2px solid var(--ink); border-radius:0; background:transparent; color:var(--ink); font-size:.95rem; font-weight:700}
+.dati > summary::after,.ipotesi > summary::after{display:inline-flex; align-items:center}
+.pulsante.leggero{border-color:currentColor; color:inherit}
+.pulsante.leggero:hover{background:var(--testo); color:var(--fondo)}
+.apertura .esempi{margin-top:22px}
+.apertura .esempi *{color:inherit}
+.apertura .esempi .pulsante:hover{color:var(--fondo)}
+.dati:not([open]) > summary::after{background:var(--ink); color:var(--bg); border-color:var(--ink)}
+.schede{gap:0; flex-wrap:wrap}
+.schede .scheda-tab + .scheda-tab{margin-left:-2px}
+.scheda-tab:hover{background:var(--surface-2)}
+.scheda-tab[aria-selected=true]{background:var(--ink); color:var(--bg); border-color:var(--ink)}
+
+/* risultato: i nomi dei colori cambiano valore solo qui dentro, così tutto si legge sul fondo pieno */
+.pagina #risultato{
+  --surface:var(--fondo); --bg:var(--fondo); --ink:var(--testo); --ink-2:var(--testo); --ink-3:var(--testo);
+  --surface-2:color-mix(in srgb,#000 13%,var(--fondo)); --track:color-mix(in srgb,var(--testo) 18%,var(--fondo)); --line:color-mix(in srgb,var(--testo) 40%,var(--fondo));
+  --verde-ink:var(--testo); --rosso-ink:var(--testo); --blu:var(--testo); --blu-ink:var(--testo); --rosso-soft:var(--surface-2);
+  background:var(--fondo); color:var(--testo); border:0}
+.pagina #risultato h2{font-size:clamp(1.25rem,1.9vw,1.6rem); font-weight:700; letter-spacing:-.02em}
+.pagina #risultato .delta{font-size:1rem; color:inherit}
+.pagina #risultato #kpi{margin:16px 0 10px; font-size:clamp(2rem,10.5vw,9.5rem); overflow-wrap:anywhere; font-weight:900; line-height:.95; letter-spacing:-.04em; font-variant-numeric:normal; color:inherit}
+.pagina #risultato .kpi-sub{font-size:clamp(1.05rem,1.7vw,1.4rem); font-weight:700; color:inherit}
+.kpi-mesi{color:inherit}
+.kpi.num,.opzioni li b,.roi .coppia b{font-variant-numeric:normal}
+.opzioni{gap:0 28px; margin-top:32px}
+.opzioni li,.opzioni li.best{gap:4px; padding:14px 0 18px; border:0; border-top:3px solid currentColor; border-radius:0; background:none; font-size:.98rem; font-weight:500}
+.opzioni li.best > span{color:inherit; font-weight:800}
+.opzioni li b{font-size:1.7rem; font-weight:900; letter-spacing:-.03em; line-height:1.15}
+.opzioni li small{font-size:.86rem; line-height:1.45; color:var(--ink-2)}
+.avviso,.avviso.lieve{ padding:14px 18px; border-radius:0; font-size:.98rem; font-weight:500}
+.roi{padding:0; border:0; background:none; color:inherit}
+.roi h3{font-size:1rem}
+.roi .coppia span,:root[data-theme] .roi .coppia span{padding:10px 16px; border:0; border-radius:0; background:var(--testo); color:var(--fondo); font-size:.86rem}
+.roi #roi-sub{font-size:.88rem}
+
+/* confronto fondo/investimento */
+.griglia,#risultati{gap:0; margin:0}
+.esiti{gap:0}
+.largo-tutto{margin:0}
+.largo-tutto .scheda,.riga-conf .scheda,.esiti .scheda{padding:clamp(32px,4.4vw,68px) var(--margine)}
+.riga-conf{gap:0}
+.combinazioni .tua,.combinazioni .tua.migliore{padding:16px 0 0; border:0; border-top:3px solid currentColor; border-radius:0; background:none}
+.tua .kpi{font-size:clamp(2rem,3.4vw,3rem); font-weight:900; letter-spacing:-.035em}
+.pagina #risultato .tua .kpi{color:inherit}
+.esiti .scheda{border:0}
+.esiti{border-top:1px solid var(--line)}
+.quote li,.quote li.f,.quote li.l,.verdetto{border-radius:0; border:0}
+.pagina .sottotitolo{font-size:1rem}
+.cf-pista,.cf-pista i,.cf-pista i.d{border-radius:0}
+.cf-riga{font-size:1rem}
+.cf-val small,.quote small,.tabella td small{font-size:.86rem; opacity:1}
+
+/* cascate, grafici, tabelle */
+.cascata{gap:6px}
+.riga{grid-template-columns:minmax(0,13em) minmax(0,1fr) 8em; min-height:38px}
+.riga .pista{height:24px}
+.riga .seg{border-radius:0}
+.riga .nome{font-size:1rem}
+.riga .nome span{font-size:.86rem}
+.riga .nome b,.riga .nome span{white-space:normal}
+.riga .val{font-size:1rem; letter-spacing:-.03em; font-weight:700; font-variant-numeric:normal}
+.legenda i{border-radius:0}
+.grafico text{font-size:12px; font-weight:500}
+.tabella{font-size:.98rem}
+.tabella th,.tabella td{padding:11px 10px}
+.tabella th:first-child,.tabella td:first-child{padding-left:0}
+.tabella thead th,.tabella thead th small{font-size:.86rem; color:var(--ink-2)}
+.tabella thead th{border-bottom:3px solid var(--ink)}
+.tabella td{font-variant-numeric:normal}
+.tabella .sez th{padding-left:0; font-size:1.1rem; font-weight:800; color:var(--ink)}
+.tabella tr:is(.tot,.agg,.salto) td,.tabella.larga tr.tot td,.tabella.fasce tr.salto td{background:none; font-size:inherit}
+.come .formula,#p-imp .formula{border-radius:0; background:var(--surface-2)}
+details.metodo{ border:0; margin-top:24px}
+details.metodo summary{min-height:44px; font-size:1.1rem; font-weight:800; color:var(--ink)}
+details.metodo summary::before{content:"+"; width:1.1em; font-weight:900}
+details.metodo[open] summary::before{content:"−"}
+.come > summary{font-size:clamp(1.3rem,2vw,1.7rem); font-weight:900}
+
+@media (max-width:700px){
+  .riga{grid-template-columns:minmax(0,8em) minmax(0,1fr) 6.6em}
+  .riga .nome,.riga .val{font-size:.9rem}
+  .azioni-form button{flex:1 1 0; min-width:0; padding:0 12px}
+  .opzioni{margin-top:24px}
+  .tabella{font-size:.92rem}
+  .tabella th,.tabella td{padding:9px 7px}
+}
+
+/* pulsanti a pillola, come nel sito dei progetti: scelte e schede sono pillole staccate, non un blocco unico */
+.azioni-form button,.ripristina,.torna,.pulsante,.scheda-tab,.dati > summary::after,.ipotesi > summary::after,.interruttore,.contatore button,.voce button,.zoom button,
+.segmento span,.testa .periodo .segmento span,#scala-tab .segmento span,.esempi .segmento span,.seg-unita,.seg-unita span{border-radius:999px}
+.segmenti,.testa .periodo,.schede{gap:6px}
+.segmento + .segmento span,.schede .scheda-tab + .scheda-tab{margin-left:0}
+@media (max-width:759px){ #dati .due{display:grid; gap:32px} }
+
+/* testi che non devono uscire dal loro spazio */
+.dati .riepilogo,.ipotesi > summary .riep-ip{white-space:normal; overflow:visible}
+.segmenti{flex-wrap:wrap}  /* va a capo la pillola, non il suo testo */
+.segmento span{white-space:nowrap}
+.seg-unita span{font:600 .78rem var(--f-body)}
+.scheda-tab{white-space:nowrap}
+@media (max-width:520px){ .schede{flex-wrap:wrap} .schede .scheda-tab{flex:1 1 auto; padding:0 14px; letter-spacing:0; font-size:.88rem} }
+/* campo stretto con scelta dell'unità: la scelta va sotto, altrimenti copre il numero */
+.con-unita:has(.seg-unita){container-type:inline-size}
+@container (max-width:250px){
+  .con-unita input#acc{padding-right:2px}
+  .con-unita .seg-unita{position:static; width:max-content; max-width:100%; height:34px; margin-top:8px}
+  .con-unita .seg-unita span{padding:0 5px; font-size:.74rem}
+}

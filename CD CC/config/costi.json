@@ -1,7 +1,8 @@
 {
   "anno": 2026,
-  "fonte": "Imposta sostitutiva 26% sugli interessi; bollo conto corrente 34,20 € fisso oltre 5.000 €; bollo conto deposito 0,2%",
+  "fonte": "Imposta sostitutiva 26% su interessi e guadagni, 12,5% sui titoli di Stato; bollo conto corrente 34,20 € fisso oltre 5.000 €; bollo 0,2% annuo su conto deposito, titoli e fondi",
   "impostaRendimento": 26,
+  "impostaTitoliStato": 12.5,
   "impostaGiacenza": 34.2,
   "limiteGiacenza": 5000,
   "impostaBollo": 0.2

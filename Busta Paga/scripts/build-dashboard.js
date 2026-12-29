@@ -31,7 +31,7 @@ var CONFIG = {
 };
 ${irpef}
 ${corpo}
-window.Busta = { leggiNumero: leggiNumero, calcolaNetto: calcolaNetto, calcolaDeduzioni: calcolaDeduzioni, cercaComuni: cercaComuni, trovaComune: trovaComune, elencoRegioni: elencoRegioni, anno: CONFIG["irpef.json"].anno, aggiornato: CONFIG["irpef.json"].aggiornato, maggiorazione: CONFIG["irpef.json"].detrazioni.maggiorazione };
+window.Busta = { leggiNumero: leggiNumero, calcolaNetto: calcolaNetto, calcolaIrpefLorda: calcolaIrpefLorda, provvisorio: CONFIG["irpef.json"].provvisorio, calcolaDeduzioni: calcolaDeduzioni, cercaComuni: cercaComuni, trovaComune: trovaComune, elencoRegioni: elencoRegioni, anno: CONFIG["irpef.json"].anno, aggiornato: CONFIG["irpef.json"].aggiornato, maggiorazione: CONFIG["irpef.json"].detrazioni.maggiorazione };
 })();
 `;
 

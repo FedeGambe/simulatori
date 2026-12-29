@@ -15,6 +15,7 @@
     "minima": 0.09,
     "dopoAnni": 15,
     "riduzionePerAnno": 0.003,
-    "fonte": "D.Lgs. 252/2005 art. 11 c. 6: 15% ridotto di 0,30 punti per ogni anno oltre il 15°, fino al 9%"
+    "capitaleMassimo": 0.5,
+    "fonte": "D.Lgs. 252/2005 art. 11 c. 6: 15% ridotto di 0,30 punti per ogni anno oltre il 15°, fino al 9%. In capitale al massimo il 50% (art. 11 c. 3): l'aumento al 60% della L. 199/2025 è stato soppresso dalla L. 112/2026, art. 16-ter"
   }
 }

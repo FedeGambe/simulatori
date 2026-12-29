@@ -20,7 +20,7 @@ const script = `// GENERATO da "Fondo vs Investimento"/scripts/build-dashboard.j
 "use strict";
 var simulaFondo = window.Fondo.simulaFondo;
 ${corpo.replace(/^\n+/, "")}
-window.Confronto = { simulaConfronto: simulaConfronto, curvaBilanciamento: curvaBilanciamento, costoFondo: costoFondo, datoreDi: datoreDi, config: config };
+window.Confronto = { simulaConfronto: simulaConfronto, curvaBilanciamento: curvaBilanciamento, scenari: scenari, costoFondo: costoFondo, datoreDi: datoreDi, config: config };
 })();
 `;
 

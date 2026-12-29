@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fondo pensione o investimento</title>
 
+<link rel="stylesheet" href="../font/font.css">
 <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
 <meta name="description" content="Confronta a parità di costo di tasca il fondo pensione (deduzione IRPEF e contributo del datore) con un investimento in azioni o obbligazioni: importi e bilanciamento con i cursori.">
 <style>
@@ -293,9 +294,6 @@ details.metodo p{margin:6px 0}
   min-height:44px; display:inline-flex; align-items:center; text-decoration:none; font-weight:600; font-size:.88rem}
 @media (min-width:1000px){ .barra-mobile{display:none} }
 
-footer:not(.piede){margin-top:48px; padding-top:18px; border-top:3px solid var(--ink); color:var(--ink-3); font:600 .78rem/1.6 var(--f-data);}
-footer a{color:inherit} footer a:hover{color:var(--arancio)}
-footer .firma{margin-top:14px}
 @media (max-width:560px){ .solo-largo{display:none} }
 [hidden]{display:none !important}
 .solo-lettori{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
@@ -411,7 +409,7 @@ footer .firma{margin-top:14px}
 .seg-unita label{display:block}
 .seg-unita input{position:absolute; opacity:0; pointer-events:none}
 .seg-unita span{display:grid; place-items:center; height:100%; padding:0 8px; border-radius:5px; font:600 .68rem var(--f-data); color:var(--ink-2); cursor:pointer; white-space:nowrap}
-.seg-unita input:checked + span{background:color-mix(in srgb, var(--teal) 38%, transparent); color:var(--ink)}
+.seg-unita input:checked + span{background:var(--ink); color:var(--bg)}
 .seg-unita input:focus-visible + span{outline:2px solid var(--ink); outline-offset:1px}
 .info-box{padding:10px 14px; border-radius:10px; background:var(--surface-2); border-left:3px solid var(--arancio); color:var(--ink-2); font-size:.86rem}
 .info{flex:none; width:16px; height:16px; border-radius:50%; border:1px solid var(--ink-3); background:transparent; color:var(--ink-2); font:700 .62rem var(--f-data); line-height:1; cursor:pointer; padding:0}
@@ -552,8 +550,6 @@ input[type=range]{accent-color:var(--blu)}
 .risultato.giu{--esito:var(--rosso); --esito-soft:var(--rosso-soft)}
 /* niente barra mobile né banner: i risultati compaiono dopo il form */
 .barra-mobile{display:none !important}
-footer:not(.piede){border-top:1px solid var(--line); font:400 .85rem/1.6 var(--f-body); text-transform:none; letter-spacing:0; color:var(--ink-3)}
-footer a:hover,.firma:hover{color:var(--marchio)}
 .firma{font:600 .9rem/1 var(--f-body); letter-spacing:0}
 /* pulsanti: niente maiuscoletto; Ripristina neutro (il rosso è solo per le perdite) */
 .pagina button,.dati > summary::after{text-transform:none; letter-spacing:0; font-family:var(--f-body)}
@@ -584,33 +580,37 @@ h1,h2,legend,.gtitolo,.titolo-sez,.testata h1{font-family:var(--f-display); lett
 .passo,.sezione > legend .passo,.dati > summary .passo,.ipotesi > summary .passo,#dati .titolo-sez .passo,#dati .titolo-gruppo .passo{background:#f5c518; color:#3a1c35; font-weight:700}
 </style>
 <script>try{document.documentElement.dataset.theme=localStorage.theme||"light"}catch{document.documentElement.dataset.theme="light"}</script>
+<link rel="stylesheet" href="../poster.css?v=7">
+<link rel="stylesheet" href="../testata.css?v=6">
+<style>:root{--fondo:var(--c-confronto); --testo:#fff}
+.pagina #risultato{--teal:#f5c518; --teal-ink:#fff; --libero:#e3c8f2; --libero-ink:#fff}
+.pagina #risultato .quote li{background:var(--surface-2)}</style>
 </head>
 <body>
-<header class="barra" id="barra">
-  <div class="dove">
-    <a class="progetto" href="#">Fondo pensione o investimento</a>
-    <div class="posizione" id="barra-capitolo" aria-live="polite"></div>
-  </div>
-  <nav class="azioni" aria-label="Navigazione">
-    <a class="bottone-barra" href="../">← Simulatori</a>  <a class="bottone-barra" href="https://progetti.federicogamberini.it/"><svg viewBox="0 0 341.61 344.35" width="16" height="16" aria-hidden="true"><path fill="var(--marchio)" d="M305.77,314.84c-1.08-1.67-1.77-2.62-2.34-3.65c-3.02-5.39-5.94-10.83-9.02-16.18c-17.29-30.05-43.07-48.09-77.1-54.5 c-17.79-3.35-35.74-5.17-53.8-6.14c-21.84-1.18-43.73-1.99-65.32-6c-9.5-1.76-18.94-3.73-27.98-7.29 c-8.04-3.16-15.26-7.61-21.27-13.87c-13.08-13.63-15.82-29.73-10.89-47.44c2.89-10.41,8.84-18.71,17.92-24.85 c10.62-7.18,21.95-12.65,34.39-15.81c2.06-0.52,4.09-1.18,6.13-1.81c0.3-0.09,0.56-0.34,1.29-0.81 c-9.36-6.59-18.86-12.66-27.69-21.06c10.9-3.7,21.14-6.76,31.45-9.97c0.99,1.14,1.81,2.04,2.59,2.97 c13.91,16.46,31.6,23.71,53.08,22.12c16.35-1.21,30.14-7.47,40.84-20.05c6.12-7.19,10.46-15.41,13.36-24.36 c1.45-4.47,2.43-9.1,3.59-13.66c0.36-1.4,0.63-2.83,1-4.55c18.56-6.79,37.16-13.59,56.5-20.67c-0.23,2.67-0.22,4.76-0.61,6.76 c-8.53,44.01-33.56,73.26-77.08,85.81c-16.26,4.69-32.94,6.71-49.81,7.55c-15.23,0.76-30.52,1.1-45.49,4.59 c-7.02,1.64-13.98,3.55-20.22,7.22c-3.33,1.96-6.64,4.34-9.17,7.23c-7.64,8.72-5.53,19.97,4.64,25.58 c6.25,3.45,13.13,5.38,20.15,6.33c10.45,1.41,20.95,2.44,31.45,3.35c14.2,1.23,28.42,2.13,42.62,3.29 c13.31,1.09,26.63,2.08,39.89,3.6c15.86,1.82,31.55,4.74,46.46,10.71c32.06,12.85,49.3,37.31,54.57,70.78 c2.14,13.57,1.06,27.09-2.51,40.38C307.06,311.7,306.51,312.88,305.77,314.84z"/></svg><span>← Progetti</span></a>
-    <button class="bottone-barra" id="tema" type="button" aria-label="Cambia tema chiaro/scuro">Tema</button>
-  </nav>
-  <div class="avanzamento"></div>
+<header class="testata-sim">
+  <a class="marchio" href="../">Simulatori</a>
+  <a class="comando" href="https://www.federicogamberini.it/">federicogamberini.it<span aria-hidden="true">&nbsp;↗</span></a>
+  <button class="comando" id="tema" type="button" aria-label="Tema scuro" aria-pressed="false">
+    <svg class="luna" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1Z"/></svg>
+    <svg class="sole" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>
+  </button>
 </header>
 <div class="pagina">
-  <header class="testata">
+  <header class="apertura">
+  <div class="testata">
     <p class="occhiello">Stesso importo mensile, due strade, 2026</p>
     <h1>Fondo pensione o <em>investimento</em>?</h1>
-  </header>
+  </div>
   <p class="intro">Hai dei risparmi da mettere da parte: li versi nel fondo pensione, dove si deducono e il datore aggiunge il suo contributo ma restano bloccati, oppure li investi in azioni o obbligazioni, liberi ma senza sconti fiscali? Scegli quanto metti da parte ogni mese e muovi il cursore del bilanciamento: il confronto mostra il netto finale di ogni combinazione, e quanto diventa ogni 100 € che versi, reinvestendo l'IRPEF recuperata.</p>
   <ul class="dati-modello" id="dati-modello"></ul>
 
-  <div class="esempi" role="group" aria-label="Azioni sulla pagina">
-    <span class="titolo">Ripartire da zero o condividere</span>
+  <div class="esempi">
     <span class="spinta">
       <button type="button" class="pulsante leggero" id="copia">Copia link</button>
     </span>
   </div>
+  </header>
+
 
 
   <details class="scheda dati capitolo" id="dati" data-titolo="Dati" open>
@@ -634,6 +634,9 @@ h1,h2,legend,.gtitolo,.titolo-sez,.testata h1{font-family:var(--f-display); lett
         <div class="campo"><label class="etichetta" for="dat">Contributo del datore <button type="button" class="info" id="info-btn" aria-expanded="false" aria-controls="info-datore" aria-label="Come funziona il contributo del datore">i</button></label>
           <div class="con-unita"><input type="number" id="dat" name="dat" inputmode="decimal" step="0.1" aria-describedby="dat-e"><span class="unita">% della RAL</span></div>
           <p class="aiuto" id="dat-aiuto"></p><p class="errore-campo" id="dat-e" role="alert" hidden></p></div>
+        <div class="campo"><label class="etichetta" for="dmin">Tuo versamento minimo per averlo</label>
+          <div class="con-unita"><input type="number" id="dmin" name="dmin" inputmode="decimal" step="0.05" aria-describedby="dmin-e"><span class="unita">% della RAL</span></div>
+          <p class="aiuto">Dipende dal contratto collettivo: lo trovi nella nota informativa del fondo.</p><p class="errore-campo" id="dmin-e" role="alert" hidden></p></div>
         <p class="aiuto info-box" id="info-datore" hidden></p></div>
         </div>
 
@@ -711,6 +714,9 @@ h1,h2,legend,.gtitolo,.titolo-sez,.testata h1{font-family:var(--f-display); lett
         <p class="grafico-info" id="bil-info" aria-live="polite"></p>
         <ul class="opzioni" id="opzioni-bil"></ul>
         <p class="confronto" id="nota-bil"></p>
+        <h3 class="sotto">E se fuori dal fondo rende di più o di meno?</h3>
+        <p class="sottotitolo">La suddivisione migliore dipende molto dal rendimento ipotizzato: qui cambia di 2 punti l'anno, con il fondo invariato.</p>
+        <div id="scenari"></div>
       </section>
 
       <section class="scheda capitolo" id="spiegazione" data-titolo="Come cresce">
@@ -732,7 +738,7 @@ h1,h2,legend,.gtitolo,.titolo-sez,.testata h1{font-family:var(--f-display); lett
         <p class="confronto" id="nota-tabella"></p>
         <details class="metodo"><summary>Come funziona il calcolo</summary>
           <p><b>Costo di tasca:</b> è tutto quello che versi, nel fondo e fuori, uguale per ogni suddivisione. L'IRPEF che recuperi con il fondo (deduzione fino a 5.300 € l'anno, addizionali comprese, con lo stesso motore del simulatore busta paga, calcolata per un residente a Modena) si suppone reinvestita ogni anno fuori dal fondo: aumenta il netto finale e non viene tolta dal costo. Se invece la spendi, il netto finale è più basso.</p>
-          <p><b>Fondo pensione:</b> contributo del datore in più (solo se versi nel fondo almeno lo 0,5% della RAL, soglia tipica dei fondi di categoria), rendimento lordo meno i costi, imposta del 20% (12,5% sui titoli di Stato) ogni anno sul risultato, poi alla fine il 15% (fino al 9% con gli anni di iscrizione) sui contributi dedotti e su quelli del datore.</p>
+          <p><b>Fondo pensione:</b> contributo del datore in più (solo se versi nel fondo almeno il minimo previsto dal tuo contratto collettivo, che puoi impostare), rendimento lordo meno i costi, imposta del 20% (12,5% sui titoli di Stato) ogni anno sul risultato, poi alla fine il 15% (fino al 9% con gli anni di iscrizione) sui contributi dedotti e su quelli del datore.</p>
           <p><b>Fuori dal fondo:</b> rendimento lordo meno i costi e il bollo dello 0,2% l'anno sul conto titoli; imposta del 26% (12,5% sui titoli di Stato) solo sul guadagno, pagata alla fine.</p>
           <p><b>Grafico del bilanciamento:</b> l'importo mensile resta uguale e cambia solo la quota che va nel fondo. A 0% non c'è il contributo del datore, che si ha solo versando.</p>
           <p><b>Punto di pareggio:</b> il rendimento lordo dell'investimento libero che lo porta alla pari con il fondo, a parità di costo.</p>
@@ -743,7 +749,36 @@ h1,h2,legend,.gtitolo,.titolo-sez,.testata h1{font-family:var(--f-display); lett
   </div>
   </div>
 
-  <footer><span id="piede">Stima indicativa 2026 su dati normativi pubblici e rendimenti ipotetici: non è consulenza finanziaria o fiscale. Il fondo pensione è vincolato fino alla pensione, gli investimenti fuori dal fondo possono perdere valore. Nessun dato lascia il browser.</span><p><a class="firma" href="https://progetti.federicogamberini.it/"><svg viewBox="0 0 341.61 344.35" width="28" height="28" aria-hidden="true"><path fill="var(--marchio)" d="M305.77,314.84c-1.08-1.67-1.77-2.62-2.34-3.65c-3.02-5.39-5.94-10.83-9.02-16.18c-17.29-30.05-43.07-48.09-77.1-54.5 c-17.79-3.35-35.74-5.17-53.8-6.14c-21.84-1.18-43.73-1.99-65.32-6c-9.5-1.76-18.94-3.73-27.98-7.29 c-8.04-3.16-15.26-7.61-21.27-13.87c-13.08-13.63-15.82-29.73-10.89-47.44c2.89-10.41,8.84-18.71,17.92-24.85 c10.62-7.18,21.95-12.65,34.39-15.81c2.06-0.52,4.09-1.18,6.13-1.81c0.3-0.09,0.56-0.34,1.29-0.81 c-9.36-6.59-18.86-12.66-27.69-21.06c10.9-3.7,21.14-6.76,31.45-9.97c0.99,1.14,1.81,2.04,2.59,2.97 c13.91,16.46,31.6,23.71,53.08,22.12c16.35-1.21,30.14-7.47,40.84-20.05c6.12-7.19,10.46-15.41,13.36-24.36 c1.45-4.47,2.43-9.1,3.59-13.66c0.36-1.4,0.63-2.83,1-4.55c18.56-6.79,37.16-13.59,56.5-20.67c-0.23,2.67-0.22,4.76-0.61,6.76 c-8.53,44.01-33.56,73.26-77.08,85.81c-16.26,4.69-32.94,6.71-49.81,7.55c-15.23,0.76-30.52,1.1-45.49,4.59 c-7.02,1.64-13.98,3.55-20.22,7.22c-3.33,1.96-6.64,4.34-9.17,7.23c-7.64,8.72-5.53,19.97,4.64,25.58 c6.25,3.45,13.13,5.38,20.15,6.33c10.45,1.41,20.95,2.44,31.45,3.35c14.2,1.23,28.42,2.13,42.62,3.29 c13.31,1.09,26.63,2.08,39.89,3.6c15.86,1.82,31.55,4.74,46.46,10.71c32.06,12.85,49.3,37.31,54.57,70.78 c2.14,13.57,1.06,27.09-2.51,40.38C307.06,311.7,306.51,312.88,305.77,314.84z"/></svg><span>Federico Gamberini</span></a></p></footer>
+<footer class="piede">
+  <div class="colonne">
+    <nav aria-labelledby="piede-imposte">
+      <h2 id="piede-imposte">Imposte</h2>
+      <ul>
+        <li><a href="../busta-paga/busta-paga.html">Busta paga</a></li>
+        <li><a href="../aumento/aumento.html">Aumento di stipendio</a></li>
+        <li><a href="../fondo-pensione/fondo-pensione.html">Fondo pensione</a></li>
+      </ul>
+    </nav>
+    <nav aria-labelledby="piede-finanza">
+      <h2 id="piede-finanza">Finanza</h2>
+      <ul>
+        <li><a href="../cd-cc/cd-cc.html">Dove metto la liquidità</a></li>
+        <li><a href="../fondo-vs-investimento/fondo-vs-investimento.html" aria-current="page">Fondo pensione o investimento</a></li>
+        <li><a href="../tfr/tfr.html">TFR in azienda o nel fondo</a></li>
+      </ul>
+    </nav>
+    <nav aria-labelledby="piede-link">
+      <h2 id="piede-link">Link</h2>
+      <ul>
+        <li><a href="https://www.federicogamberini.it/">federicogamberini.it<span aria-hidden="true">&nbsp;↗</span></a></li>
+        <li><a href="https://progetti.federicogamberini.it/">Altri progetti<span aria-hidden="true">&nbsp;↗</span></a></li>
+        <li><a href="https://github.com/FedeGambe/simulatori">Codice su GitHub<span aria-hidden="true">&nbsp;↗</span></a></li>
+      </ul>
+    </nav>
+  </div>
+  <p>Stima indicativa 2026 su dati normativi pubblici e rendimenti ipotetici: non è consulenza finanziaria o fiscale. Il fondo pensione è vincolato fino alla pensione, gli investimenti fuori dal fondo possono perdere valore. Nessun dato lascia il browser.</p>
+  <p>© 2026 Federico Gamberini · <a href="../">Tutti i simulatori</a></p>
+</footer>
 </div>
 
 <div class="barra-mobile" id="barra-mobile">
@@ -752,33 +787,10 @@ h1,h2,legend,.gtitolo,.titolo-sez,.testata h1{font-family:var(--f-display); lett
 </div>
 
 <script src="../busta-paga/comuni.js?v=2"></script>
-<script src="../busta-paga/script.js?v=3"></script>
-<script src="../fondo-pensione/script.js?v=2"></script>
-<script src="script.js?v=2"></script>
-<script src="dashboard.js?v=2"></script>
-<script>
-(function () {
-  var barra = document.getElementById("barra");
-  var capitoli = [].slice.call(document.querySelectorAll(".capitolo")), inCoda = false;
-  function aggiornaBarra() {
-    inCoda = false;
-    var y = scrollY, hb = barra.offsetHeight, max = document.documentElement.scrollHeight - innerHeight, cap = null;
-    barra.classList.toggle("compatta", y > 40);  // trasparente in cima, sfocata quando scorri (come nelle pagine)
-    var vis = capitoli.filter(function (c) { return c.getClientRects().length; });
-    vis.forEach(function (c) { if (c.getBoundingClientRect().top <= hb + 40) cap = c; });
-    if (y >= max - 2) cap = vis[vis.length - 1];   // in fondo l'ultimo non arriva in cima
-    document.getElementById("barra-capitolo").textContent = cap ? cap.dataset.titolo : "";
-    barra.style.setProperty("--avanzamento", max > 0 ? Math.min(1, y / max).toFixed(4) : 0);
-  }
-  addEventListener("scroll", function () { if (!inCoda) { inCoda = true; requestAnimationFrame(aggiornaBarra); } }, {passive: true});
-  addEventListener("resize", aggiornaBarra);
-  aggiornaBarra();
-})();
-document.getElementById("tema").addEventListener("click", () => {
-  const r = document.documentElement;
-  r.dataset.theme = r.dataset.theme === "dark" ? "light" : "dark";
-  try { localStorage.theme = r.dataset.theme } catch {}
-});
-</script>
+<script src="../busta-paga/script.js?v=8"></script>
+<script src="../fondo-pensione/script.js?v=3"></script>
+<script src="script.js?v=3"></script>
+<script src="dashboard.js?v=5"></script>
+<script src="../tema.js?v=3"></script>
 </body>
 </html>

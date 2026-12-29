@@ -101,6 +101,8 @@ export function simulaFondo({ eta, pensione, ral, comune, lavoratore, datore, tf
         // quanto costa davvero ogni euro versato dal lavoratore, dopo il risparmio fiscale
         costoReale: somma.lavoratore > 0 ? Math.max(0, (somma.lavoratore - risparmio) / somma.lavoratore) : 1,
         montante, rendimenti: montante - versati, imposta: impostaFinale, nettoFinale: montante - impostaFinale,
+        // subito in capitale di norma solo una parte: il resto arriva come rendita o a rate
+        capitale: (montante - impostaFinale) * p.capitaleMassimo,
         montanteReale: montante / deflatore, nettoFinaleReale: (montante - impostaFinale) / deflatore,
     };
 }
@@ -120,9 +122,10 @@ if (import.meta.main) {
     // rendimento nullo: senza costi né rendimento il montante è la somma dei versamenti
     const piatto = simulaFondo({ ...base, rendimento: 0, costi: 0 });
     console.assert(Math.abs(piatto.montante - piatto.versamenti.totale) < 0.01, "rendimento zero");
-    // oltre il limite di 5.164,57 la deduzione non cresce, il risparmio sì ma meno che proporzionale
+    // tuo contributo e datore insieme si deducono fino a 5.300 € l'anno
     const alto = simulaFondo({ ...base, ral: 60000, lavoratore: { valore: 10, unita: "p" } });
-    console.assert(alto.versamenti.dedotto / 32 <= 5164.57 + 0.01, "limite di deduzione");
+    console.assert(alto.righe.every((x) => Math.abs(x.dedotto + x.datore - 5300) < 0.01), "limite di deduzione");
+    console.assert(Math.abs(alto.capitale * 2 - alto.nettoFinale) < 0.01, "metà in capitale");
     // confronto: con la deduzione il fondo batte lo stesso importo investito fuori; senza rendimento e senza tasse è un pareggio con i contanti
     const f = r.confronto.soloTuo.at(-1), g = r.confronto.completo.at(-1);
     console.assert(f.fondo > f.libero && f.libero > f.contanti * 0.9 && g.fondo > f.fondo, "il fondo batte il libero, e col datore ancora di più");

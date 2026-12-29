@@ -3,14 +3,14 @@
 "use strict";
 var simulaFondo = window.Fondo.simulaFondo;
 const config = {"anno":2026,"bolloTitoli":0.002,"minimoDatore":0.5,"profili":[{"id":"azioni","nome":"Azionario","rendimento":6.5,"titoliStato":0},{"id":"bilanciato","nome":"Bilanciato","rendimento":5,"titoliStato":50},{"id":"obbligazioni","nome":"Obbligazionario","rendimento":3,"titoliStato":60}],"fonte":"Bollo sul conto titoli: 0,20% annuo sul valore (DPR 642/1972, all. A). Il fondo pensione ne è esente. Rendimenti dei profili: ipotesi di lungo periodo, non previsioni. Le imposte sono quelle di config/fondo.json del fondo pensione"};
-const fondoCfg = {"anno":2026,"tfr":{"quotaAnnua":0.0691,"fonte":"Art. 2120 c.c.: retribuzione / 13,5, meno lo 0,50% di contributo INPS"},"imposta":{"rendimenti":0.2,"rendimentiTitoliStato":0.125,"rendimentiLiberi":0.26,"fonte":"D.Lgs. 252/2005 art. 17: 20% sul risultato netto annuo del fondo, 12,5% sulla parte in titoli di Stato. Investimento libero: 26% sul guadagno, 12,5% sui titoli di Stato"},"prestazione":{"aliquota":0.15,"minima":0.09,"dopoAnni":15,"riduzionePerAnno":0.003,"fonte":"D.Lgs. 252/2005 art. 11 c. 6: 15% ridotto di 0,30 punti per ogni anno oltre il 15°, fino al 9%"}};
+const fondoCfg = {"anno":2026,"tfr":{"quotaAnnua":0.0691,"fonte":"Art. 2120 c.c.: retribuzione / 13,5, meno lo 0,50% di contributo INPS"},"imposta":{"rendimenti":0.2,"rendimentiTitoliStato":0.125,"rendimentiLiberi":0.26,"fonte":"D.Lgs. 252/2005 art. 17: 20% sul risultato netto annuo del fondo, 12,5% sulla parte in titoli di Stato. Investimento libero: 26% sul guadagno, 12,5% sui titoli di Stato"},"prestazione":{"aliquota":0.15,"minima":0.09,"dopoAnni":15,"riduzionePerAnno":0.003,"capitaleMassimo":0.5,"fonte":"D.Lgs. 252/2005 art. 11 c. 6: 15% ridotto di 0,30 punti per ogni anno oltre il 15°, fino al 9%. In capitale al massimo il 50% (art. 11 c. 3): l'aumento al 60% della L. 199/2025 è stato soppresso dalla L. 112/2026, art. 16-ter"}};
 
 // Stessi soldi messi da parte, due strade: versare nel fondo pensione (deduzione IRPEF, contributo del datore, tassa 20%/12,5% sui rendimenti
 // ogni anno, 15%→9% sui contributi alla fine) oppure investire dopo l'IRPEF fuori dal fondo (ETF o titoli: 26%, o 12,5% sui titoli di Stato,
 // sul solo guadagno a fine periodo, più il bollo annuo sul conto titoli).
 // p: { eta, pensione, ral, comune, versaFondo, versaLibero (€ all'anno, costanti), datore (% della RAL), rendFondo, costiFondo, statoFondo,
 //      rendLibero, costiLibero, statoLibero, inflazione, crescita } (rendimenti, costi, stato, inflazione, crescita in %)
-// semplificazioni: importi costanti in euro; il contributo del datore c'è solo se versi nel fondo almeno minimoDatore% della RAL (RAL di oggi); niente TFR (è tuo comunque).
+// semplificazioni: importi costanti in euro; il contributo del datore c'è solo se versi nel fondo almeno p.minimoDatore% della RAL (RAL di oggi; se manca, quello di config); niente TFR (è tuo comunque).
 // costo di tasca = tutto quello che versi: l'IRPEF recuperata si reinveste fuori dal fondo, quindi sta nel netto e non si toglie anche dal costo
 // extra: array facoltativo, un importo per anno in più (l'IRPEF recuperata nel fondo, reinvestita fuori): entra nel valore e nella base della tassa, non in versati
 function simulaLibero({ eta, anni, versamento, rendimento, costi, titoliStato, extra = [] }, cfg = config, fiscale = fondoCfg) {
@@ -28,8 +28,8 @@ function simulaLibero({ eta, anni, versamento, rendimento, costi, titoliStato, e
     return { punti, tassa, netto: punti[anni].netto, versati: versamento * anni };
 }
 
-// il datore versa il suo contributo solo se metti nel fondo almeno il minimo (% della RAL, oggi 0,5%: soglia tipica dei fondi di categoria)
-const datoreDi = (p, w, cfg = config) => (w > 0 && w >= p.ral * cfg.minimoDatore / 100 - 1e-9 ? p.datore : 0);
+// il datore versa il suo contributo solo se metti nel fondo almeno il minimo (% della RAL: dipende dal contratto collettivo, predefinito in config)
+const datoreDi = (p, w, cfg = config) => (w > 0 && w >= p.ral * (p.minimoDatore ?? cfg.minimoDatore) / 100 - 1e-9 ? p.datore : 0);
 
 function fondoCon(p, w) {
     return simulaFondo({
@@ -135,6 +135,16 @@ function curvaBilanciamento(p, passi = 10) {
     return out;
 }
 
+// suddivisione migliore se l'investimento fuori dal fondo rende di più o di meno di quanto ipotizzato (scarti in punti l'anno)
+function scenari(p, scarti = [-2, 0, 2], passi = 20) {
+    return scarti.map((scarto) => {
+        const rendLibero = p.rendLibero + scarto;
+        const curva = curvaBilanciamento({ ...p, rendLibero }, passi);
+        const migliore = curva.reduce((a, c) => (c.netto > a.netto ? c : a));
+        return { scarto, rendLibero, migliore, tuttoFondo: curva.at(-1).netto, tuttoLibero: curva[0].netto };
+    });
+}
 
-window.Confronto = { simulaConfronto: simulaConfronto, curvaBilanciamento: curvaBilanciamento, costoFondo: costoFondo, datoreDi: datoreDi, config: config };
+
+window.Confronto = { simulaConfronto: simulaConfronto, curvaBilanciamento: curvaBilanciamento, scenari: scenari, costoFondo: costoFondo, datoreDi: datoreDi, config: config };
 })();
