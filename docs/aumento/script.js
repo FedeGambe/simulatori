@@ -1,4 +1,4 @@
-// GENERATO da Aumento/scripts/build-dashboard.js: non modificare a mano.
+// GENERATO da scripts/build.js: non modificare a mano.
 (function () {
 "use strict";
 var calcolaNetto = window.Busta.calcolaNetto;

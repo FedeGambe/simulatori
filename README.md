@@ -15,21 +15,30 @@ Online: https://simulatori.federicogamberini.it/
 
 ## Struttura
 
-- `docs/`: il sito pubblicato con GitHub Pages (`index.html` e `home.js`: sei risposte di esempio calcolate con i motori dei simulatori; `CNAME` è il dominio).
-- `Busta Paga/`, `CD CC/`, `Fondo Pensione/`, `Fondo vs Investimento/`, `Aumento/`, `TFR/`: config (`config/`) e funzioni di calcolo (`utils/`) di ogni simulatore.
-  `node scripts/build-dashboard.js` le prepara per il browser (`script.js` in `docs/`, generati: non modificarli a mano).
-- Il fondo pensione usa il motore della busta paga (`window.Busta`): in `docs/fondo-pensione/` la pagina carica `../busta-paga/script.js`. Il confronto fondo/investimento usa a sua volta il motore del fondo (`window.Fondo`).
-- L'aumento usa il motore della busta paga, il TFR quelli di busta paga e fondo pensione.
-- `docs/poster.css`: aspetto comune delle sei pagine, caricato per ultimo; ogni pagina definisce solo `--fondo` e `--testo`. `docs/testata.css` e `docs/tema.js`: testata comune (home, sito, tema) e pie' di pagina (simulatori per categoria, sito, GitHub), con l'HTML ripetuto in ogni pagina: un simulatore nuovo va aggiunto al pie' di pagina di tutte. `docs/font/`: caratteri.
+- `simulatori/<nome>/`: i calcoli, uno per simulatore: aliquote e parametri in `config/`, funzioni e prove in `utils/`.
+- `docs/`: la web app pubblicata. `index.html` e `home.js` sono la home; ogni simulatore ha la sua cartella con `index.html` e `dashboard.js`.
+  `docs/*/script.js` e `docs/busta-paga/comuni.js` sono generati: non modificarli a mano.
+- `scripts/build.js`: lancia le prove e genera gli script per il browser. `scripts/aggiorna-addizionali-comunali.js`: scarica le aliquote dei comuni dal MEF.
+- `vercel.json`: build, cartella pubblicata e redirect dai vecchi indirizzi (`/tfr/tfr.html` diventa `/tfr/`).
+- Il motore della busta paga (`window.Busta`) serve a fondo pensione, aumento e TFR; quello del fondo (`window.Fondo`) a confronto e TFR. Ogni pagina carica gli script che le servono.
+- `docs/poster.css`: aspetto comune delle sei pagine, caricato per ultimo; ogni pagina definisce solo `--fondo` e `--testo`. `docs/testata.css` e `docs/tema.js`: tavolozza delle copertine, testata comune (home, sito, tema) e pie' di pagina, con l'HTML ripetuto in ogni pagina: un simulatore nuovo va aggiunto al pie' di pagina di tutte. `docs/font/`: caratteri.
 - `docs/stile.css` (anche per il fondo pensione) e `docs/pagina.js`: base e parti comuni di aumento, TFR e liquidità.
-- Quando esce la legge di bilancio 2027: verifica `provvisorio` in `Busta Paga/config/irpef.json` sul testo in Gazzetta Ufficiale e aggiorna contributi e addizionali.
-- `sh scripts/build.sh` lancia le prove (`utils/*_function.js`) e tutti i build, nell'ordine giusto.
+- Quando esce la legge di bilancio 2027: verifica `provvisorio` in `simulatori/busta-paga/config/irpef.json` sul testo in Gazzetta Ufficiale e aggiorna contributi e addizionali.
 
-## Build automatico
+## Uso
 
-Gli script in `docs/` si rigenerano da soli quando cambia il codice di un simulatore:
+Serve Node 24, nessuna dipendenza da installare.
 
-- **Hook pre-commit** (`.githooks/pre-commit`): se il commit tocca un simulatore, lancia `scripts/build.sh` e aggiunge al commit gli script rigenerati; se una prova fallisce il commit si ferma. Si attiva una volta per clone con `git config core.hooksPath .githooks`.
-- **GitHub Action** (`.github/workflows/build.yml`): a ogni push su `main` che tocca un simulatore rifà prove e build e, se `docs/` cambia, fa un commit da sola. In quel caso prima del push successivo serve `git pull`.
+```sh
+npm run build                      # prove e build
+npm run aggiorna-comuni -- 2026    # aliquote comunali dal MEF, poi rifai il build
+python -m http.server -d docs      # anteprima su http://localhost:8000
+```
+
+## Pubblicazione
+
+Su Vercel: importa il repository e lascia le impostazioni proposte, le legge da `vercel.json`. Ogni push su `main` rifà prove e build; se una prova fallisce resta online la versione precedente.
+
+**Hook pre-commit** (`.githooks/pre-commit`): se il commit tocca `simulatori/`, rilancia il build e aggiunge gli script rigenerati. Si attiva una volta per clone con `git config core.hooksPath .githooks`.
 
 Stime indicative, non consulenza fiscale. Nessun dato lascia il browser.

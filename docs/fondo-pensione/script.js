@@ -1,4 +1,4 @@
-// GENERATO da "Fondo Pensione"/scripts/build-dashboard.js: non modificare a mano.
+// GENERATO da scripts/build.js: non modificare a mano.
 (function () {
 "use strict";
 var Busta = window.Busta, calcolaNetto = Busta.calcolaNetto, calcolaDeduzioni = Busta.calcolaDeduzioni;

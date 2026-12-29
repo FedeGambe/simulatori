@@ -1,8 +1,8 @@
-// GENERATO da TFR/scripts/build-dashboard.js: non modificare a mano.
+// GENERATO da scripts/build.js: non modificare a mano.
 (function () {
 "use strict";
 var calcolaNetto = window.Busta.calcolaNetto, calcolaIrpefLorda = window.Busta.calcolaIrpefLorda, simulaFondo = window.Fondo.simulaFondo;
-const config = {"anno":2026,"rivalutazione":{"fissa":0.015,"quotaInflazione":0.75,"imposta":0.17,"fonte":"Art. 2120 c.c.: 1,5% fisso più il 75% dell'inflazione ISTAT sul TFR maturato l'anno prima; imposta sostitutiva del 17% sulla rivalutazione"},"uscita":{"anniMedia":5,"fonte":"Tassazione separata (artt. 17 e 19 TUIR): sul TFR, senza le rivalutazioni già tassate, l'aliquota media IRPEF degli ultimi 5 anni. Le quote e l'aliquota della prestazione del fondo sono in Fondo Pensione/config/fondo.json"}};
+const config = {"anno":2026,"rivalutazione":{"fissa":0.015,"quotaInflazione":0.75,"imposta":0.17,"fonte":"Art. 2120 c.c.: 1,5% fisso più il 75% dell'inflazione ISTAT sul TFR maturato l'anno prima; imposta sostitutiva del 17% sulla rivalutazione"},"uscita":{"anniMedia":5,"fonte":"Tassazione separata (artt. 17 e 19 TUIR): sul TFR, senza le rivalutazioni già tassate, l'aliquota media IRPEF degli ultimi 5 anni. Le quote e l'aliquota della prestazione del fondo sono in simulatori/fondo-pensione/config/fondo.json"}};
 const fondoCfg = {"anno":2026,"tfr":{"quotaAnnua":0.0691,"fonte":"Art. 2120 c.c.: retribuzione / 13,5, meno lo 0,50% di contributo INPS"},"imposta":{"rendimenti":0.2,"rendimentiTitoliStato":0.125,"rendimentiLiberi":0.26,"fonte":"D.Lgs. 252/2005 art. 17: 20% sul risultato netto annuo del fondo, 12,5% sulla parte in titoli di Stato. Investimento libero: 26% sul guadagno, 12,5% sui titoli di Stato"},"prestazione":{"aliquota":0.15,"minima":0.09,"dopoAnni":15,"riduzionePerAnno":0.003,"capitaleMassimo":0.5,"fonte":"D.Lgs. 252/2005 art. 11 c. 6: 15% ridotto di 0,30 punti per ogni anno oltre il 15°, fino al 9%. In capitale al massimo il 50% (art. 11 c. 3): l'aumento al 60% della L. 199/2025 è stato soppresso dalla L. 112/2026, art. 16-ter"}};
 
 // aliquota media IRPEF (lorda, senza detrazioni) su una RAL in euro di oggi

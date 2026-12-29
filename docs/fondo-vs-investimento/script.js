@@ -1,4 +1,4 @@
-// GENERATO da "Fondo vs Investimento"/scripts/build-dashboard.js: non modificare a mano.
+// GENERATO da scripts/build.js: non modificare a mano.
 (function () {
 "use strict";
 var simulaFondo = window.Fondo.simulaFondo;

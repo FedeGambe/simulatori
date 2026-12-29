@@ -1,0 +1,11 @@
+{
+  "name": "simulatori",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": "24.x" },
+  "scripts": {
+    "build": "node scripts/build.js",
+    "aggiorna-comuni": "node scripts/aggiorna-addizionali-comunali.js"
+  }
+}

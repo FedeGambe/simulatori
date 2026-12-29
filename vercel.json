@@ -1,0 +1,15 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": "npm run build",
+  "outputDirectory": "docs",
+  "trailingSlash": true,
+  "redirects": [
+    { "source": "/busta-paga/busta-paga.html", "destination": "/busta-paga/", "permanent": true },
+    { "source": "/aumento/aumento.html", "destination": "/aumento/", "permanent": true },
+    { "source": "/fondo-pensione/fondo-pensione.html", "destination": "/fondo-pensione/", "permanent": true },
+    { "source": "/fondo-vs-investimento/fondo-vs-investimento.html", "destination": "/fondo-vs-investimento/", "permanent": true },
+    { "source": "/tfr/tfr.html", "destination": "/tfr/", "permanent": true },
+    { "source": "/cd-cc/cd-cc.html", "destination": "/cd-cc/", "permanent": true }
+  ]
+}

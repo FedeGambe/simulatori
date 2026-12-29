@@ -1,4 +1,4 @@
-// GENERATO da "CD CC"/scripts/build-dashboard.js: non modificare a mano.
+// GENERATO da scripts/build.js: non modificare a mano.
 const costi = {"anno":2026,"fonte":"Imposta sostitutiva 26% su interessi e guadagni, 12,5% sui titoli di Stato; bollo conto corrente 34,20 € fisso oltre 5.000 €; bollo 0,2% annuo su conto deposito, titoli e fondi","impostaRendimento":26,"impostaTitoliStato":12.5,"impostaGiacenza":34.2,"limiteGiacenza":5000,"impostaBollo":0.2};
 
 const LIMITE_GIACENZA = costi.limiteGiacenza;         // € sopra cui il CC paga il bollo
