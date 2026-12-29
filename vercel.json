@@ -2,7 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "buildCommand": "npm run build",
-  "outputDirectory": "docs",
+  "outputDirectory": "public",
   "trailingSlash": true,
   "redirects": [
     { "source": "/busta-paga/busta-paga.html", "destination": "/busta-paga/", "permanent": true },

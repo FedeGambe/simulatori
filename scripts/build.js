@@ -1,5 +1,5 @@
 // Prove e build di tutti i simulatori: node scripts/build.js (oppure npm run build).
-// Dalle funzioni in simulatori/*/utils e dalle config genera docs/*/script.js e docs/busta-paga/comuni.js per il browser.
+// Dalle funzioni in simulatori/*/utils e dalle config genera public/*/script.js e public/busta-paga/comuni.js per il browser.
 // Se una prova fallisce esce con errore: Vercel non pubblica e l'hook pre-commit ferma il commit.
 import { execFile } from "node:child_process";
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
@@ -8,7 +8,7 @@ import { join } from "node:path";
 const radice = join(import.meta.dirname, "..");
 const leggi = (p) => readFileSync(join(radice, "simulatori", p), "utf-8").replace(/\r\n/g, "\n");
 const json = (p) => JSON.stringify(JSON.parse(leggi(p)));
-const scrivi = (p, testo) => writeFileSync(join(radice, "docs", p), testo);
+const scrivi = (p, testo) => writeFileSync(join(radice, "public", p), testo);
 const TESTATA = "// GENERATO da scripts/build.js: non modificare a mano.\n";
 
 // --- prove: console.assert non fa fallire node, quindi si cerca "Assertion failed" nell'output
@@ -87,4 +87,4 @@ scrivi("tfr/script.js", modulo(`var calcolaNetto = window.Busta.calcolaNetto, ca
 ${adatta("tfr/utils/tfr_function.js", { config: "tfr/config/tfr.json", fondoCfg: "fondo-pensione/config/fondo.json" })}
 window.Tfr = { simulaTfr: simulaTfr, pareggio: pareggio };`));
 
-console.log("ok build in docs/");
+console.log("ok build in public/");
