@@ -16,7 +16,7 @@
 <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
 <link rel="preload" href="font/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="font/font.css">
-<link rel="stylesheet" href="testata.css?v=7">
+<link rel="stylesheet" href="testata.css?v=8">
 <script>try{document.documentElement.dataset.theme=localStorage.theme||"light"}catch{document.documentElement.dataset.theme="light"}</script>
 <style>
 /* Poster: blocchi di colore pieno, angoli vivi. Ogni simulatore ha il colore della sua copertina (tavolozza in testata.css, più chiara nel tema chiaro);
@@ -154,34 +154,39 @@ h1{font-size:clamp(2.7rem,7vw,6.6rem); font-weight:900; line-height:.94; letter-
   </section>
 </main>
 <footer class="piede">
-  <div class="colonne">
-    <nav aria-labelledby="piede-imposte">
-      <h2 id="piede-imposte">Imposte</h2>
-      <ul>
-        <li><a href="busta-paga/">Busta paga</a></li>
-        <li><a href="aumento/">Aumento di stipendio</a></li>
-        <li><a href="fondo-pensione/">Fondo pensione</a></li>
-      </ul>
-    </nav>
-    <nav aria-labelledby="piede-finanza">
-      <h2 id="piede-finanza">Finanza</h2>
-      <ul>
-        <li><a href="cd-cc/">Dove metto la liquidità</a></li>
-        <li><a href="fondo-vs-investimento/">Fondo pensione o investimento</a></li>
-        <li><a href="tfr/">TFR in azienda o nel fondo</a></li>
-      </ul>
-    </nav>
-    <nav aria-labelledby="piede-link">
-      <h2 id="piede-link">Link</h2>
-      <ul>
-        <li><a href="https://www.federicogamberini.it/">federicogamberini.it<span aria-hidden="true">&nbsp;↗</span></a></li>
-        <li><a href="https://progetti.federicogamberini.it/">Altri progetti<span aria-hidden="true">&nbsp;↗</span></a></li>
-        <li><a href="https://github.com/FedeGambe/simulatori">Codice su GitHub<span aria-hidden="true">&nbsp;↗</span></a></li>
-      </ul>
-    </nav>
+  <div class="piede-pannello">
+    <div class="colonne">
+      <nav aria-labelledby="piede-imposte">
+        <h2 id="piede-imposte">Imposte</h2>
+        <ul>
+          <li><a href="busta-paga/">Busta paga</a></li>
+          <li><a href="aumento/">Aumento di stipendio</a></li>
+          <li><a href="fondo-pensione/">Fondo pensione</a></li>
+        </ul>
+      </nav>
+      <nav aria-labelledby="piede-finanza">
+        <h2 id="piede-finanza">Finanza</h2>
+        <ul>
+          <li><a href="cd-cc/">Dove metto la liquidità</a></li>
+          <li><a href="fondo-vs-investimento/">Fondo pensione o investimento</a></li>
+          <li><a href="tfr/">TFR in azienda o nel fondo</a></li>
+        </ul>
+      </nav>
+      <nav aria-labelledby="piede-link">
+        <h2 id="piede-link">Link</h2>
+        <ul>
+          <li><a href="https://www.federicogamberini.it/">federicogamberini.it<span aria-hidden="true">&nbsp;↗</span></a></li>
+          <li><a href="https://www.federicogamberini.it/progetti/">Altri progetti<span aria-hidden="true">&nbsp;↗</span></a></li>
+          <li><a href="https://github.com/FedeGambe/simulatori">Codice su GitHub<span aria-hidden="true">&nbsp;↗</span></a></li>
+        </ul>
+      </nav>
+    </div>
+    <div class="piede-firma">
+      <a href="https://www.federicogamberini.it/"><img src="img/logo-bianco.svg" alt="Gamberini, vai al sito" height="52" loading="lazy"></a>
+      <p>© 2026 Federico Gamberini</p>
+    </div>
   </div>
-  <p>Stime indicative, non una consulenza fiscale o finanziaria. Nessun dato lascia il browser.</p>
-  <p>© 2026 Federico Gamberini</p>
+  <p class="piede-note">Stime indicative, non una consulenza fiscale o finanziaria. Nessun dato lascia il browser.</p>
 </footer>
 
 <script src="busta-paga/comuni.js?v=6" defer></script>
