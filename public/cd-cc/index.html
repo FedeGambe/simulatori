@@ -13,6 +13,8 @@
 /* colori della cover */
 :root{--bg:#fbfaf7; --surface-2:#f6f1e4; --ink:#1f1b14; --ink-2:#4a4332; --ink-3:#7a7260; --line:#e8e0cc; --track:#efe8d6; --blu:#8a5d00; --blu-ink:#7a5200; --blu-soft:#fbf0cc; --marchio:#a8301a; --cat1:#c98a12; --cat2:#a8301a; --cat4:#8b8270}
 :root[data-theme="dark"]{--bg:#14110a; --surface:#1d1910; --surface-2:#292317; --ink:#f6efd9; --ink-2:#cfc6a8; --ink-3:#a39b80; --line:#383020; --track:#332c1c; --blu:#e8b923; --blu-ink:#f0c94a; --blu-soft:#2e2610; --marchio:#ee7a62; --cat1:#e8b923; --cat2:#ee7a62; --cat4:#a39b80}
+.spunta{display:inline-flex; align-items:center; gap:10px; min-height:44px; justify-self:start; font-weight:600; cursor:pointer}
+.spunta input{width:20px; height:20px; margin:0; accent-color:var(--ink); cursor:pointer}
 .passo,.gtitolo .passo{background:#e8b923 !important; color:#14110a !important}
 </style>
 <script>try{document.documentElement.dataset.theme=localStorage.theme||"light"}catch{document.documentElement.dataset.theme="light"}</script>
@@ -64,25 +66,31 @@
       </div></div>
 
       <div class="gruppo"><h2 class="gtitolo"><span class="passo">2</span>Conto deposito</h2><div class="campi">
+        <div class="segmenti" role="radiogroup" aria-label="Tipo di conto deposito">
+          <label class="segmento"><input type="radio" name="tipoCD" value="libero" checked><span>Svincolato</span></label>
+          <label class="segmento"><input type="radio" name="tipoCD" value="vincolato"><span>Vincolato</span></label>
+        </div>
         <div class="coppia">
-          <div class="campo"><label class="etichetta" for="tassoCD">Tasso promozionale</label>
+          <div class="campo"><label class="etichetta" for="tassoCD">Tasso</label>
             <div class="con-unita corto"><input type="number" id="tassoCD" name="tassoCD" inputmode="decimal" step="0.05" aria-describedby="tassoCD-e"><span class="unita">% lordo</span></div>
             <p class="errore-campo" id="tassoCD-e" role="alert" hidden></p></div>
-          <div class="campo"><label class="etichetta" for="promo">Dura</label>
-            <div class="con-unita corto"><input type="number" id="promo" name="promo" inputmode="decimal" step="1" aria-describedby="promo-e"><span class="unita">mesi</span></div>
-            <p class="errore-campo" id="promo-e" role="alert" hidden></p></div>
-          <div class="campo"><label class="etichetta" for="tassoDopo">Tasso dopo la promozione</label>
-            <div class="con-unita corto"><input type="number" id="tassoDopo" name="tassoDopo" inputmode="decimal" step="0.05" aria-describedby="tassoDopo-e"><span class="unita">% lordo</span></div>
-            <p class="errore-campo" id="tassoDopo-e" role="alert" hidden></p></div>
-          <div class="campo"><label class="etichetta" for="svincolo">Svincolo anticipato dopo</label>
-            <div class="con-unita corto"><input type="number" id="svincolo" name="svincolo" inputmode="decimal" step="1" aria-describedby="svincolo-e"><span class="unita">mesi</span></div>
-            <p class="aiuto">0 = non svincoli prima</p>
-            <p class="errore-campo" id="svincolo-e" role="alert" hidden></p></div>
-          <div class="campo"><label class="etichetta" for="tassoSv">Tasso se svincoli prima</label>
+          <div class="campo" id="campo-vincolo" hidden><label class="etichetta" for="vincolo">Durata del vincolo</label>
+            <div class="con-unita corto"><input type="number" id="vincolo" name="vincolo" inputmode="decimal" step="1" aria-describedby="vincolo-e"><span class="unita">mesi</span></div>
+            <p class="errore-campo" id="vincolo-e" role="alert" hidden></p></div>
+          <div class="campo" id="campo-tassoSv" hidden><label class="etichetta" for="tassoSv">Tasso se svincoli prima</label>
             <div class="con-unita corto"><input type="number" id="tassoSv" name="tassoSv" inputmode="decimal" step="0.05" aria-describedby="tassoSv-e"><span class="unita">% lordo</span></div>
             <p class="errore-campo" id="tassoSv-e" role="alert" hidden></p></div>
         </div>
-        <p class="aiuto">Le condizioni di svincolo sono nel foglio informativo della banca: alcuni depositi non lo permettono.</p>
+        <label class="spunta"><input type="checkbox" name="promozione" value="si"><span>Tasso promozionale</span></label>
+        <div class="coppia">
+          <div class="campo" id="campo-promo" hidden><label class="etichetta" for="promo">Durata della promozione</label>
+            <div class="con-unita corto"><input type="number" id="promo" name="promo" inputmode="decimal" step="1" aria-describedby="promo-e"><span class="unita">mesi</span></div>
+            <p class="errore-campo" id="promo-e" role="alert" hidden></p></div>
+          <div class="campo" id="campo-tassoDopo" hidden><label class="etichetta" for="tassoDopo" id="tassoDopo-l">Tasso dopo la promozione</label>
+            <div class="con-unita corto"><input type="number" id="tassoDopo" name="tassoDopo" inputmode="decimal" step="0.05" aria-describedby="tassoDopo-e"><span class="unita">% lordo</span></div>
+            <p class="errore-campo" id="tassoDopo-e" role="alert" hidden></p></div>
+        </div>
+        <p class="aiuto" id="aiuto-vincolo" hidden>Le condizioni di svincolo sono nel foglio informativo della banca: alcuni depositi non lo permettono.</p>
       </div></div>
 
       <div class="gruppo"><h2 class="gtitolo"><span class="passo">3</span>BOT e BTP</h2><div class="campi">
@@ -121,7 +129,7 @@
       <p class="kpi num" id="kpi">–</p>
       <p class="kpi-sub" id="kpi-sub"></p>
       <p class="kpi-mesi" id="kpi-mesi"></p>
-      <p class="avviso lieve" id="svincolo-nota" hidden></p>
+      <p class="avviso lieve" id="vincolo-nota" hidden></p>
       <ul class="opzioni" id="opzioni"></ul>
     </div>
   </section>
@@ -140,7 +148,7 @@
     <p class="grafico-info" id="grafico-info" aria-live="polite"></p>
     <details class="metodo"><summary>Come funziona il calcolo</summary>
       <p><b>Conto corrente:</b> imposta del 26% sugli interessi; bollo fisso di 34,20 € l'anno solo se la giacenza supera 5.000 €.</p>
-      <p><b>Conto deposito:</b> imposta del 26% e bollo dello 0,2% l'anno, sempre. Finita la promozione vale il tasso successivo.</p>
+      <p><b>Conto deposito:</b> imposta del 26% e bollo dello 0,2% l'anno, sempre. Finita la promozione vale il tasso successivo; se è vincolato, lo stesso vale alla fine del vincolo. Se i soldi ti servono prima, tutto il periodo rende il tasso di svincolo.</p>
       <p><b>BOT e BTP:</b> imposta del 12,5% e bollo dello 0,2% l'anno. A parità di tasso lordo rendono più di un deposito.</p>
       <p><b>Fondo monetario:</b> rendimento meno costi, bollo dello 0,2% l'anno, imposta del 26% sul guadagno pagata solo alla fine. La parte in titoli di Stato pagherebbe il 12,5%: qui non è considerata, quindi il netto è prudente.</p>
       <p><b>Misto:</b> 5.000 € sul conto corrente, il massimo senza bollo, e il resto nello strumento che rende di più.</p>
@@ -183,9 +191,9 @@
 </footer>
 </div>
 
-<script src="../pagina.js?v=3"></script>
-<script src="script.js?v=8"></script>
-<script src="dashboard.js?v=10"></script>
+<script src="../pagina.js?v=4"></script>
+<script src="script.js?v=9"></script>
+<script src="dashboard.js?v=11"></script>
 <script src="../tema.js?v=3"></script>
 </body>
 </html>

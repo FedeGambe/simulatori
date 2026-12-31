@@ -76,22 +76,26 @@
     $("elenco-comuni").innerHTML = Busta.cercaComuni($("comune").value.split("(")[0], 15).map(function (c) { return '<option value="' + etichetta(c) + '">'; }).join("");
   }
 
-  // o.campi: {id: [predefinito, minimo, massimo, nome]}; o.radio: {nome: predefinito}; o.comune: true se la pagina ha il comune
+  // o.campi: {id: [predefinito, minimo, massimo, nome]}; o.radio: {nome: predefinito}, anche una casella di spunta ("" = spenta); o.comune: true se la pagina ha il comune
+  // o.mostra(v): apre e chiude i campi secondo le scelte; un campo in un blocco nascosto vale il predefinito
   // o.controlla(v): {id: messaggio} se due campi non vanno d'accordo; o.calcola(v): scrive i risultati e restituisce il testo del riepilogo
   // o.vecchi: {chiave: function (valore) { return [id, valore]; }} per i link condivisi prima di un cambio di campi
   function avvia(o) {
     var radio = o.radio || {};
     var radioDi = function (nome) { return [].slice.call(document.querySelectorAll('input[name="' + nome + '"]')); };
-    var impostaRadio = function (nome, val) { if (radioDi(nome).some(function (r) { return r.value === String(val); })) radioDi(nome).forEach(function (r) { r.checked = r.value === String(val); }); };
+    var impostaRadio = function (nome, val) { if (val === "" || radioDi(nome).some(function (r) { return r.value === String(val); })) radioDi(nome).forEach(function (r) { r.checked = r.value === String(val); }); };
     function errore(id, testo) {
       $(id).setAttribute("aria-invalid", !!testo);
       $(id + "-e").hidden = !testo; $(id + "-e").textContent = testo || "";
     }
     function leggi() {
       var v = {}, ok = true;
-      Object.keys(radio).forEach(function (n) { v[n] = radioDi(n).filter(function (r) { return r.checked; })[0].value; });
+      Object.keys(radio).forEach(function (n) { v[n] = (radioDi(n).filter(function (r) { return r.checked; })[0] || {value: ""}).value; });
+      if (o.mostra) o.mostra(v);
       Object.keys(o.campi).forEach(function (id) {
-        var c = o.campi[id], n = parseFloat(String($(id).value).replace(",", ".")), bad = isNaN(n) || n < c[1] || n > c[2];
+        var c = o.campi[id];
+        if ($(id).closest("[hidden]")) { v[id] = c[0]; errore(id, ""); return; }
+        var n = parseFloat(String($(id).value).replace(",", ".")), bad = isNaN(n) || n < c[1] || n > c[2];
         errore(id, bad ? c[3] + ": inserisci un valore tra " + num.format(c[1]) + " e " + num.format(c[2]) + "." : "");
         if (bad) ok = false; else v[id] = n;
       });

@@ -14,10 +14,14 @@ function bollo(tipo, valore, mesi) {
 
 // Quanto rende `capitale` in `mesi` mesi.
 // tipo: "cc" conto corrente, "cd" conto deposito, "ts" titoli di Stato (BOT/BTP), "fm" fondo monetario
-// s: { tasso (% lordo annuo), costi (% annuo, solo fm), promoMesi e tassoDopo (solo cd: dopo promoMesi il tasso diventa tassoDopo) }
+// s: { tasso (% lordo annuo), costi (% annuo, solo fm), promoMesi e tassoDopo (solo cd: dopo promoMesi il tasso diventa tassoDopo),
+//      vincolo (mesi) e tassoSvincolo (solo cd: chi ritira prima della fine del vincolo prende tassoSvincolo su tutto il periodo) }
 // Interessi accreditati e reinvestiti ogni 12 mesi, al netto di imposta e bollo; nel frattempo interesse semplice.
 // Il fondo monetario non distribuisce: cresce ogni anno al lordo e paga l'imposta sul guadagno solo alla fine.
 export function rendi(tipo, capitale, s, mesi) {
+    if (tipo === "cd" && s.vincolo && mesi < s.vincolo) s = { tasso: s.tassoSvincolo ?? 0 };
+    // finito il vincolo, se non c'è una promozione con la sua durata, vale tassoDopo
+    else if (tipo === "cd" && s.vincolo && !s.promoMesi) s = { ...s, promoMesi: s.vincolo };
     const aliquota = (tipo === "ts" ? costi.impostaTitoliStato : costi.impostaRendimento) / 100;
     const tassoMese = (m) => (tipo === "cd" && s.promoMesi && m >= s.promoMesi ? s.tassoDopo ?? 0 : s.tasso - (tipo === "fm" ? s.costi ?? 0 : 0)) / 1200;
     let valore = capitale, lordo = 0, imposta = 0, bolli = 0;
@@ -73,6 +77,13 @@ if (import.meta.main) {
     assert.strictEqual(netto("cd", 10000, { tasso: 3 }, 6), 101);      // mezzo anno, metà di 202
     // promozione: 6 mesi al 4%, poi 1% = 2,5% medio
     assert.strictEqual(netto("cd", 10000, { tasso: 4, promoMesi: 6, tassoDopo: 1 }, 12), netto("cd", 10000, { tasso: 2.5 }, 12));
+    // vincolo di 12 mesi: tasso pieno alla scadenza, tasso di svincolo se ritiri prima, tasso successivo dopo
+    const vincolato = { tasso: 4, vincolo: 12, tassoSvincolo: 0.5, tassoDopo: 1 };
+    assert.strictEqual(netto("cd", 10000, vincolato, 12), netto("cd", 10000, { tasso: 4 }, 12));
+    assert.strictEqual(netto("cd", 10000, vincolato, 11), netto("cd", 10000, { tasso: 0.5 }, 11));
+    assert.strictEqual(netto("cd", 10000, vincolato, 24), netto("cd", 10000, { tasso: 4, promoMesi: 12, tassoDopo: 1 }, 24));
+    // vincolo e promozione insieme: conta la durata della promozione
+    assert.strictEqual(netto("cd", 10000, { ...vincolato, promoMesi: 6 }, 12), netto("cd", 10000, { tasso: 2.5 }, 12));
     // due anni: il secondo rende anche sul guadagno del primo
     assert.strictEqual(netto("cd", 20000, { tasso: 3 }, 24), euro(404 + 20404 * 0.0202));
     // fondo monetario: imposta solo alla fine
